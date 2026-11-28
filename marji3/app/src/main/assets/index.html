@@ -147,7 +147,8 @@ let SH = null; const pSH = Promise.all([
   load('data/sharh/alt.json').then(a => ALT = a),
   load('data/sharh/dibaj-index.json').then(a => CL.dj = new Set(a)),
   load('data/sharh/qast-index.json').then(a => a.forEach(x => QAST_IDX.add(x))),
-  load('data/sharh/alt2.json').then(a => ALT2 = a)
+  load('data/sharh/alt2.json').then(a => ALT2 = a),
+  load('data/sharh/x3-index.json').then(a => a.forEach(x => X3K.add(x)))
 ]).catch(() => null);
 const worker = new Worker('worker.js');
 const pending = new Map();
@@ -259,14 +260,15 @@ async function tafsirSheet(si, ai) {
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 
 /* ---------- hadith explanation (موسوعة الأحاديث النبوية — HadeethEnc.com) ---------- */
-const CLB = {ik: {file: 'ikmal', name: 'إكمال المعلم بفوائد مسلم', by: 'القاضي عياض (ت 544هـ)', ed: 'تحقيق د. يحيى إسماعيل، دار الوفاء، مصر، الطبعة الأولى 1419هـ', url: 'https://shamela.ws/author/662'}, qs: {file: 'qast', name: 'إرشاد الساري لشرح صحيح البخاري', by: 'أحمد بن محمد القسطلاني (ت 923هـ)', ed: 'المطبعة الكبرى الأميرية، بولاق، مصر', url: 'https://shamela.ws/book/21715'}, dj: {file: 'dibaj', name: 'الديباج على صحيح مسلم بن الحجاج', by: 'جلال الدين السيوطي (ت 911هـ)', ed: 'تحقيق أبي إسحاق الحويني، دار ابن عفان، الخبر، الطبعة الأولى 1416هـ', url: 'https://shamela.ws/book/1712'}, b: {file: 'fath', name: 'فتح الباري شرح صحيح البخاري', by: 'ابن حجر العسقلاني (ت 852هـ)', ed: 'الطبعة السلفية، ترقيم محمد فؤاد عبد الباقي', url: 'https://shamela.ws/book/1673'}, m: {file: 'nawawi', name: 'المنهاج شرح صحيح مسلم', by: 'الإمام النووي (ت 676هـ)', ed: 'دار إحياء التراث العربي، بيروت، الطبعة الثانية 1392هـ', url: 'https://shamela.ws/book/1711'}};
-const QAST_IDX = new Set();
+const CLB = {um: {name: 'عمدة القاري شرح صحيح البخاري', by: 'بدر الدين العيني (ت 855هـ)', ed: 'دار إحياء التراث العربي، بيروت', url: 'https://shamela.ws/book/5756'}, mf: {name: 'المفهم لما أشكل من تلخيص كتاب مسلم', by: 'أبو العباس القرطبي (ت 656هـ)', ed: 'تحقيق محيي الدين ديب ميستو وآخرين، دار ابن كثير ودار الكلم الطيب، دمشق - بيروت، الطبعة الأولى 1417هـ', url: 'https://shamela.ws/author/2928'}, ik: {file: 'ikmal', name: 'إكمال المعلم بفوائد مسلم', by: 'القاضي عياض (ت 544هـ)', ed: 'تحقيق د. يحيى إسماعيل، دار الوفاء، مصر، الطبعة الأولى 1419هـ', url: 'https://shamela.ws/author/662'}, qs: {file: 'qast', name: 'إرشاد الساري لشرح صحيح البخاري', by: 'أحمد بن محمد القسطلاني (ت 923هـ)', ed: 'المطبعة الكبرى الأميرية، بولاق، مصر', url: 'https://shamela.ws/book/21715'}, dj: {file: 'dibaj', name: 'الديباج على صحيح مسلم بن الحجاج', by: 'جلال الدين السيوطي (ت 911هـ)', ed: 'تحقيق أبي إسحاق الحويني، دار ابن عفان، الخبر، الطبعة الأولى 1416هـ', url: 'https://shamela.ws/book/1712'}, b: {file: 'fath', name: 'فتح الباري شرح صحيح البخاري', by: 'ابن حجر العسقلاني (ت 852هـ)', ed: 'الطبعة السلفية، ترقيم محمد فؤاد عبد الباقي', url: 'https://shamela.ws/book/1673'}, m: {file: 'nawawi', name: 'المنهاج شرح صحيح مسلم', by: 'الإمام النووي (ت 676هـ)', ed: 'دار إحياء التراث العربي، بيروت، الطبعة الثانية 1392هـ', url: 'https://shamela.ws/book/1711'}};
+const QAST_IDX = new Set(), X3K = new Set(); let X3P;
 function classicalNum(b, i) {
   const h = H[b][i]; const nums = (h.n.match(/\d+/g) || []).map(Number);
   if (CL[b]) for (const n of nums) if (CL[b].has(n)) return {src: b, n};
   if (b === 'm' && CL.dj) for (const n of nums) if (CL.dj.has(n)) return {src: 'dj', n};
   if (b === 'b' && QAST_IDX.has(i)) return {src: 'qs', n: i};
   const a2 = ALT2[b + ':' + i]; if (a2) return {src: a2[0], n: a2[1], near: !nums.includes(a2[1])};
+  if (X3K.has(b + ':' + i)) return {x3: b + ':' + i, n: 0};
   return null;
 }
 const hasDirect = (b, i) => !!((SH && SH.map[b + ':' + i]) || classicalNum(b, i));
@@ -292,19 +294,19 @@ async function sharhSheet(key) {
     ${x.words && x.words.trim() && x.words.trim() !== '....' ? `<h4 style="margin:14px 0 4px">معاني الكلمات</h4><div class="tf" style="white-space:normal">${para(x.words)}</div>` : ''}
     ${x.ben ? `<h4 style="margin:14px 0 4px">من فوائد الحديث</h4><div class="tf" style="white-space:normal">${para(x.ben)}</div>` : ''}
     <p class="note">المصدر: موسوعة الأحاديث النبوية — HadeethEnc.com (الإصدار ${esc(SH.v)})، منقول كما هو دون تعديل. ${/^https:\/\//.test(x.link) ? `<a href="${esc(x.link)}" target="_blank" rel="noopener" style="color:var(--teal)">افتح في الموسوعة ↗</a>` : ''}</p>`; }).join('<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">')
-    + (cn ? `<div id="classic"><p class="status">جارٍ تحميل ${esc(CLB[cn.src].name)}…</p></div>` : '')
+    + (cn ? `<div id="classic"><p class="status">جارٍ تحميل الشرح…</p></div>` : '')
     + '<button class="ghost" data-close>إغلاق</button>';
   $('#modal').hidden = false; $('#sheet').scrollTop = 0;
   if (cn) {
-    const C = CLB[cn.src]; const r = await classicalText(cn.src, cn.n); const box = $('#classic'); if (!box) return;
+    let r; if (cn.x3) { if (!X3P) X3P = load('data/sharh/x3.json'); const e = (await X3P)[cn.x3]; cn.src = e[0]; r = [e[1], e[2], e[3]]; } else r = await classicalText(cn.src, cn.n); const C = CLB[cn.src]; const box = $('#classic'); if (!box) return;
     const [t, vol, pg] = Array.isArray(r) ? r : [r];
     const body = esc(t || '').replace(/〔([^〕]*)〕/g, (m, h) => /باب|كتاب/.test(h) ? `<b style="color:var(--teal)">${h}</b><br>` : '').replace(/ (قوله|قال)( )/g, '<br><br>$1$2');
     box.innerHTML = `${ids.length ? '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">' : ''}
       <h3 style="font:700 19px/1.5 Amiri,serif;margin:0 0 4px">${esc(C.name)}</h3>
-      <p class="status" style="margin:0 0 8px">${esc(C.by)} · ${cn.src === 'qs' ? 'شرح هذه الرواية' : cn.near ? 'من شرح الباب، عند الحديث رقم ' + cn.n : 'شرح الحديث رقم ' + cn.n}${vol ? ` · <b>ج${vol} ص${pg}</b>` : ''}</p>
+      <p class="status" style="margin:0 0 8px">${esc(C.by)} · ${cn.x3 ? 'موضع الحديث في الكتاب وشرح بابه (حُدِّد بمطابقة نص الحديث)' : cn.src === 'qs' ? 'شرح هذه الرواية' : cn.near ? 'من شرح الباب، عند الحديث رقم ' + cn.n : 'شرح الحديث رقم ' + cn.n}${vol ? ` · <b>ج${vol} ص${pg}</b>` : ''}</p>
       <div class="ht" style="font-size:17.5px;line-height:2">${body}</div>
       <div class="src" style="border-top:1px dashed var(--line)"><b>الدليل:</b><span>${esc(C.name)}، ${esc(C.ed)}${vol ? `، الجزء ${vol}، الصفحة ${pg}` : ''}</span>
-        <a href="${C.url}" target="_blank" rel="noopener">${cn.src === 'ik' ? 'الكتاب عند المؤلف في المكتبة الشاملة ↗' : 'الكتاب في المكتبة الشاملة ↗'}</a>
+        <a href="${C.url}" target="_blank" rel="noopener">${cn.src === 'ik' || cn.src === 'mf' ? 'الكتاب عند المؤلف في المكتبة الشاملة ↗' : 'الكتاب في المكتبة الشاملة ↗'}</a>
         <a href="${esc(H[bk][+ix].u)}" target="_blank" rel="noopener">الحديث في Sunnah.com ↗</a></div>
       <p class="note">النص منقول كما هو من مشروع OpenITI (نسخة المكتبة الشاملة)، دون تعديل. الشروح القديمة تشرح الإسناد واللغة والفقه، وقد تشرح الحديث في أول موضع يرد فيه فقط.</p>`;
   }
