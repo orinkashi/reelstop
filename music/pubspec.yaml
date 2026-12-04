@@ -1,0 +1,15 @@
+name: music_app
+description: Ma musique - zid liens MP3 w sme3hom.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_audio: any
+
+flutter:
+  uses-material-design: true

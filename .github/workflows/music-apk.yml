@@ -1,0 +1,74 @@
+name: Build Music APK
+
+on:
+  push:
+    paths: ['music/**', '.github/workflows/music-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: music
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate Android project
+        run: |
+          flutter create --org com.omar --project-name music_app --platforms android .
+          rm -rf test
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i '0,/<application/s//<uses-permission android:name="android.permission.INTERNET"\/>\n    <application android:usesCleartextTraffic="true"/' "$M"
+          sed -i 's/android:label="music_app"/android:label="Ma musique"/' "$M"
+          cat "$M"
+
+      - name: Build
+        run: |
+          flutter pub get
+          flutter build apk --release --build-number ${{ github.run_number }}
+
+      - name: Sign with Omar key
+        env:
+          KS_B64: ${{ secrets.OMAR_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.OMAR_KEYSTORE_PASS }}
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \n\r\t' | base64 -d > "$RUNNER_TEMP/omar.jks"
+            export OMAR_PASS="$(printf '%s' "$KS_PASS" | tr -d ' \n\r\t')"
+            SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
+            "$SIGNER" sign --ks "$RUNNER_TEMP/omar.jks" --ks-key-alias omar \
+              --ks-pass env:OMAR_PASS --key-pass env:OMAR_PASS "$APK"
+            "$SIGNER" verify "$APK"
+          else
+            echo "::warning::No signing key secret: updates will not install over the old app"
+          fi
+          cp "$APK" Music.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Music-apk
+          path: music/Music.apk
+
+      - name: Publish release (lien direct)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: music-latest
+          name: Ma musique (dernière version)
+          make_latest: false
+          body: "v${{ github.run_number }}"
+          files: music/Music.apk
