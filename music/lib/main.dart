@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import 'db.dart';
+import 'track.dart';
+
 void main() => runApp(const MusicApp());
-
-/// Qsi7a wa7da: smiya, artiste w lien.
-class Track {
-  const Track({required this.title, required this.artist, required this.url});
-
-  final String title;
-  final String artist;
-  final String url;
-}
 
 class MusicApp extends StatelessWidget {
   const MusicApp({super.key});
@@ -40,20 +34,15 @@ class PlayerScreen extends StatefulWidget {
 class _PlayerScreenState extends State<PlayerScreen> {
   final AudioPlayer _player = AudioPlayer();
 
-  // Liste f mémoire daba. F étape 2 ghadi nbedlouha b SQLite.
-  final List<Track> _tracks = [
-    const Track(
-      title: 'SoundHelix Song 1',
-      artist: 'Test',
-      url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-    ),
-  ];
+  final List<Track> _tracks = [];
+  bool _loadingList = true;
 
   int? _current; // index dyal qsi7a li khdama daba
 
   @override
   void initState() {
     super.initState();
+    _loadTracks();
     // Ila w9e3 mochkil wast lecture (lien t9te3, connexion...)
     _player.playbackEventStream.listen(
       (_) {},
@@ -67,6 +56,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void dispose() {
     _player.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadTracks() async {
+    try {
+      final tracks = await TrackDb.instance.all();
+      if (!mounted) return;
+      setState(() {
+        _tracks
+          ..clear()
+          ..addAll(tracks);
+        _loadingList = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingList = false);
+      _showMessage('Ma 9dertch n7ell la base de données.');
+    }
   }
 
   void _showMessage(String text) {
@@ -112,11 +118,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
       builder: (_) => const AddTrackDialog(),
     );
     if (track == null) return;
-    setState(() => _tracks.add(track));
-    _showMessage('Tzadat: ${track.title}');
+    try {
+      final saved = await TrackDb.instance.insert(track);
+      if (!mounted) return;
+      setState(() => _tracks.add(saved));
+      _showMessage('Tzadat: ${saved.title}');
+    } catch (_) {
+      _showMessage('Ma t-sauvegardatch, 3awed jerreb.');
+    }
   }
 
   void _removeTrack(int index) {
+    final removed = _tracks[index];
     final wasCurrent = _current == index;
     setState(() {
       _tracks.removeAt(index);
@@ -127,6 +140,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
       }
     });
     if (wasCurrent) _player.stop();
+    final id = removed.id;
+    if (id != null) {
+      TrackDb.instance.delete(id).catchError((Object _) {
+        _showMessage('Ma tmes7atch mn database.');
+      });
+    }
   }
 
   @override
@@ -138,7 +157,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
         tooltip: 'Zid lien',
         child: const Icon(Icons.add),
       ),
-      body: _tracks.isEmpty
+      body: _loadingList
+          ? const Center(child: CircularProgressIndicator())
+          : _tracks.isEmpty
           ? const Center(child: Text('Ma kayn 7ta lien. Brek 3la + bach tzid.'))
           : ListView.builder(
               padding: const EdgeInsets.only(bottom: 88),
@@ -146,7 +167,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               itemBuilder: (context, i) {
                 final t = _tracks[i];
                 return Dismissible(
-                  key: ObjectKey(t),
+                  key: ValueKey(t.id),
                   direction: DismissDirection.endToStart,
                   background: Container(
                     color: Colors.red,

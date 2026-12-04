@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   just_audio: any
+  sqflite: any
+  path: any
 
 flutter:
   uses-material-design: true
