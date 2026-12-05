@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+    // Same key as Omar's other apps (GitHub secrets OMAR_KEYSTORE_B64 / OMAR_KEYSTORE_PASS), never in the code.
+    signingConfigs {
+        debug {
+            if (System.getenv('OMAR_KS_PATH')) {
+                storeFile file(System.getenv('OMAR_KS_PATH'))
+                storePassword System.getenv('OMAR_KS_PASS')
+                keyAlias 'omar'
+                keyPassword System.getenv('OMAR_KS_PASS')
+            }
+        }
+    }
+    namespace 'ma.sir.app'
+    compileSdk 34
+    // Sony SmartWatch 3 = Android Wear 1.5 (Android 6.0.1, API 23).
+    // targetSdk 22: the location permission is granted at install, no permission popup needed on the watch.
+    defaultConfig { applicationId 'ma.sir.app'; minSdk 23; targetSdk 22; versionCode 1; versionName '1.0' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+// No libraries: plain Android only, so it stays tiny and runs on the old watch.

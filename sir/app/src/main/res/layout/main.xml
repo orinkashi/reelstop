@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made for the Sony SmartWatch 3 square screen (320x320 px, about 213x213 dp). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center_horizontal"
+    android:background="#000000" android:paddingTop="8dp" android:paddingLeft="8dp" android:paddingRight="8dp">
+
+    <TextView android:id="@+id/gps" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="12sp" android:textColor="#FFB300" android:text="GPS: kayqelleb…" />
+
+    <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="38sp" android:textColor="#FFFFFF" android:fontFamily="sans-serif-condensed"
+        android:textStyle="bold" android:text="00:00" android:includeFontPadding="false" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="2dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/dist" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="26sp" android:textColor="#FC5200" android:textStyle="bold"
+                android:fontFamily="sans-serif-condensed" android:text="0.00" android:includeFontPadding="false" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="11sp" android:textColor="#9E9E9E" android:text="km" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView android:id="@+id/pace" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="26sp" android:textColor="#FFFFFF" android:textStyle="bold"
+                android:fontFamily="sans-serif-condensed" android:text="--:--" android:includeFontPadding="false" />
+            <TextView android:id="@+id/paceUnit" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="11sp" android:textColor="#9E9E9E" android:text="min/km" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView android:id="@+id/type" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:paddingLeft="12dp" android:paddingRight="12dp"
+        android:paddingTop="3dp" android:paddingBottom="3dp" android:background="#262626"
+        android:textSize="13sp" android:textColor="#FFFFFF" android:text="🏃 Jri  ⇄" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="6dp">
+        <Button android:id="@+id/main" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="44dp" android:background="#FC5200" android:textColor="#FFFFFF"
+            android:textSize="15sp" android:textStyle="bold" android:text="BDA" />
+        <Button android:id="@+id/stop" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="44dp" android:layout_marginLeft="6dp" android:background="#C62828"
+            android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold"
+            android:text="SALI (ghbes)" android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/last" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:textSize="10sp" android:textColor="#757575" android:text="" />
+</LinearLayout>

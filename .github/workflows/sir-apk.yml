@@ -1,0 +1,64 @@
+name: Build Sir APK
+
+on:
+  push:
+    paths: ['sir/**', '.github/workflows/sir-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sir
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.OMAR_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.OMAR_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            C=$(printf '%s' "$KS_B64" | tr -d ' \n\r\t')
+            echo "secret length: ${#C} (expected 1324); starts with MIIK: $([ "${C:0:4}" = MIIK ] && echo yes || echo no); bad characters: $(printf '%s' "$C" | tr -d 'A-Za-z0-9+/=' | wc -c)"
+            printf '%s' "$KS_B64" | tr -d ' \n\r\t' | base64 -d > "$RUNNER_TEMP/omar.jks"
+            echo "key file size: $(wc -c < "$RUNNER_TEMP/omar.jks") bytes (expected 992)"
+            keytool -list -keystore "$RUNNER_TEMP/omar.jks" -storepass "$(printf '%s' "$KS_PASS" | tr -d ' \n\r\t')" -alias omar > /dev/null
+            echo "OMAR_KS_PATH=$RUNNER_TEMP/omar.jks" >> "$GITHUB_ENV"
+            echo "OMAR_KS_PASS=$(printf '%s' "$KS_PASS" | tr -d ' \n\r\t')" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing key secret: updates will not install over the old app"
+          fi
+
+      - name: Build
+        run: gradle assembleDebug
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Sir.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sir-apk
+          path: sir/Sir.apk
+
+      - name: Publish release (lien direct)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sir-latest
+          name: Sir – Sony SmartWatch 3 (dernière version)
+          make_latest: false
+          body: "v${{ github.run_number }}"
+          files: sir/Sir.apk
