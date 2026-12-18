@@ -64,12 +64,16 @@ mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
 .bar{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
 .bar h2{margin:0;flex:1}
 nav{position:fixed;bottom:0;inset-inline:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:220px;height:64px;border:0;background:none;color:var(--mute);font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button{flex:1;max-width:220px;height:64px;font-size:14px;border:0;background:none;color:var(--mute);font-weight:500;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px}
 nav button[aria-current=true]{color:var(--teal)}
 .note{font-size:13px;color:var(--mute);border-inline-start:3px solid var(--gold);padding:4px 10px;margin:14px 0}
 .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+.lnk.bm.on{color:var(--gold)}
+.card.hl{outline:2.5px solid var(--gold);outline-offset:2px}
+.resume{width:100%;margin:0 0 12px;height:auto;min-height:52px;padding:8px 16px;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+.resume small{font-weight:400;font-size:13px;opacity:.85}
 
 .tl{position:relative;padding-inline-start:26px}
 .tl::before{content:"";position:absolute;inset-block:6px;inset-inline-start:9px;width:2px;background:color-mix(in srgb,var(--gold) 55%,var(--line))}
@@ -122,6 +126,7 @@ button.num{background:none;border:0;padding:0 2px;cursor:pointer;font-size:inher
   <button data-v="quran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5c3-1.5 6-1.5 8 0v15c-2-1.5-5-1.5-8 0zM20 5c-3-1.5-6-1.5-8 0v15c2-1.5 5-1.5 8 0z"/></svg>القرآن</button>
   <button data-v="sira"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M6 8v8M11 6h9M11 18h9M11 12h6"/><circle cx="6" cy="12" r="2"/></svg>السيرة</button>
   <button data-v="hadith"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h10l3 3v15H6z"/><path d="M9 9h7M9 13h7M9 17h4"/></svg>الحديث</button>
+  <button data-v="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>المحفوظات</button>
 </nav>
 <div class="toast" id="toast"></div>
 <div class="modal" id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -253,9 +258,10 @@ async function tafsirHTML(si, ai) {
 async function tafsirSheet(si, ai) {
   $('#sheet').innerHTML = `<p class="qt" style="font-size:24px">${esc(Q.a[si][ai])} <span class="num">﴿${ar(ai + 1)}﴾</span></p>
   <div class="src" style="border:0;padding:0;margin:0 0 4px"><b>سورة ${esc(Q.s[si].n)}</b><span>الآية ${ai + 1}</span></div>
-  ${await tafsirHTML(si, ai)}<div style="margin-top:12px;display:flex;gap:8px"><button class="ghost" data-close>إغلاق</button>
+  ${await tafsirHTML(si, ai)}<div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="ghost" data-close>إغلاق</button>${bmBtn(`q:${si}:${ai}`)}
   ${ai > 0 ? `<button class="ghost" data-tfs="${si}:${ai - 1}">→ السابقة</button>` : ''}${ai < Q.a[si].length - 1 ? `<button class="ghost" data-tfs="${si}:${ai + 1}">التالية ←</button>` : ''}</div>`;
   $('#modal').hidden = false; $('#sheet').scrollTop = 0;
+  if (cur.k === 'sura' && cur.si === si) { cur.focus = ai; saveLast(); }
 }
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
 
@@ -324,21 +330,22 @@ function quranCard(si, ai, ws) {
   const s = Q.s[si], t = Q.a[si][ai];
   return `<article class="card q"><p class="qt">${ws ? highlight(t, ws) : esc(t)} <span class="num">﴿${ar(ai + 1)}﴾</span></p>
   <div class="src"><b>سورة ${esc(s.n)}</b><span>الآية ${ai + 1}</span><span class="sp"></span>
-  <button class="lnk" data-at="${si}:${ai}">في السورة</button><button class="lnk" data-tf="${si}:${ai}">التفسير</button><button class="lnk" data-copy="q:${si}:${ai}">نسخ</button><a href="https://quran.com/${si + 1}/${ai + 1}" target="_blank" rel="noopener">تحقق في Quran.com ↗</a></div></article>`;
+  <button class="lnk" data-at="${si}:${ai}">في السورة</button><button class="lnk" data-tf="${si}:${ai}">التفسير</button>${bmBtn(`q:${si}:${ai}`)}<button class="lnk" data-copy="q:${si}:${ai}">نسخ</button><a href="https://quran.com/${si + 1}/${ai + 1}" target="_blank" rel="noopener">تحقق في Quran.com ↗</a></div></article>`;
 }
 function hadithCard(b, i, ws, full) {
   const h = H[b][i], long = !full && h.t.length > 700;
   const num = h.L ? esc(h.L) : h.c ? `طريق آخر للحديث رقم ${esc(h.n)}` : `رقم ${esc(h.n)}`;
-  return `<article class="card"><p class="ht${long ? ' clip' : ''}">${ws ? highlight(h.t, ws) : esc(h.t)}</p>
+  return `<article class="card" id="h-${b}-${i}"><p class="ht${long ? ' clip' : ''}">${ws ? highlight(h.t, ws) : esc(h.t)}</p>
   ${long ? '<button class="lnk" data-more>اقرأ الحديث كاملاً</button>' : ''}
   <div class="src"><span class="badge">صحيح</span><b>${BOOKS[b].name}</b><span>${num}</span><span>${esc(h.k)}</span><span class="sp"></span>
-  ${hasSharh(b, i) ? `<button class="lnk" data-sh="${b}:${i}">الشرح</button>` : ''}<button class="lnk" data-copy="${b}:${i}">نسخ</button><a href="${esc(h.u)}" target="_blank" rel="noopener">تحقق في Sunnah.com ↗</a></div></article>`;
+  ${hasSharh(b, i) ? `<button class="lnk" data-sh="${b}:${i}">الشرح</button>` : ''}${bmBtn(`${b}:${i}`)}<button class="lnk" data-copy="${b}:${i}">نسخ</button><a href="${esc(h.u)}" target="_blank" rel="noopener">تحقق في Sunnah.com ↗</a></div></article>`;
 }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); };
 
 /* ---------- search view ---------- */
 function home() {
-  main.innerHTML = `<div class="empty"><p style="font:700 22px Amiri,serif;color:var(--ink)">عمّا تبحث اليوم؟</p>
+  const L = lastPlace();
+  main.innerHTML = (L ? `<button class="btn resume" data-last style="margin-top:14px">أكمل من حيث توقفت<small>${esc(L.label)}</small></button>` : '') + `<div class="empty"><p style="font:700 22px Amiri,serif;color:var(--ink)">عمّا تبحث اليوم؟</p>
   <p>اكتب موضوعاً، وتظهر لك الآيات والأحاديث الصحيحة مع مصدر كل نص.</p>
   <div class="chips" style="justify-content:center;margin-top:14px">${['التخفيف والتيسير','بر الوالدين','الصبر على البلاء','حسن الخلق','لا تحاسدوا','المرور بين يدي المصلي'].map(x => `<button class="chip ghost" style="height:auto;padding:6px 12px" data-ex="${x}">${x}</button>`).join('')}</div></div>
   <p class="note">النصوص منقولة كما هي من مصادرها، وتمت مقارنتها بمصدر ثانٍ حرفاً بحرف. البحث الذكي لا يكتب أي نص؛ هو فقط يقترح كلمات البحث.</p>`;
@@ -461,7 +468,7 @@ async function chapter(i) {
   if (!HB) HB = await load('data/hisham.json');
   store.set('hisham_last', String(i));
   const c = HB[i];
-  main.innerHTML = siraTabs('book') + `<div class="bar"><button class="ghost" data-sv="book">→ الفهرس</button><span style="flex:1"></span><span class="status" style="margin:0">${ar(i + 1)} / ${ar(HB.length)}</span></div>
+  main.innerHTML = siraTabs('book') + `<div class="bar"><button class="ghost" data-sv="book">→ الفهرس</button><span style="flex:1"></span>${bmBtn('ch:' + i)}<span class="status" style="margin:0">${ar(i + 1)} / ${ar(HB.length)}</span></div>
   <article class="card"><h2 style="font-size:24px;margin-top:0">${esc(c.t)}</h2>
   ${c.s.map(sec => `${sec.t ? `<h3 style="font:700 19px/1.5 Amiri,serif;color:var(--teal);margin:20px 0 6px">${esc(sec.t)}</h3>` : ''}${sec.p.map(p => `<p class="ht" style="margin:0 0 12px">${esc(p)}</p>`).join('')}`).join('')}
   <p class="note">${esc(BOOK_NOTE)}</p></article>
@@ -495,6 +502,115 @@ async function evidence(i) {
   box.innerHTML = '<div style="margin-top:10px">' + e.q.map(([s, a]) => quranCard(s - 1, a - 1)).join('') + e.h.map(([b, j]) => hadithCard(b, j, null, true)).join('') + '</div>';
 }
 
+/* ---------- screen history (phone back button) ---------- */
+// Every screen is a small "route". Opening a screen pushes the one you were on (with its scroll),
+// and the phone's back button (MainActivity asks window.m3back) returns to it instead of leaving the app.
+const stack = []; let cur = {k: 'tab', v: 'search'}; let rendering = false;
+const same = (a, b) => JSON.stringify({...a, y: 0, focus: 0, sh: 0}) === JSON.stringify({...b, y: 0, focus: 0, sh: 0});
+async function render(r, y) {
+  rendering = true;
+  try {
+    if (r.k === 'tab') setView(r.v);
+    else if (r.k === 'sura') { setView('quran', true); await sura(r.si, y == null ? r.focus : null); }
+    else if (r.k === 'book') { setView('hadith', true); await bookIndex(r.b); }
+    else if (r.k === 'kitab') {
+      setView('hadith', true); await Promise.all([r.b === 'b' ? pB : pM, pSH]);
+      kitab(r.b, r.s, r.n, r.sh || 25);
+      if (y == null && r.focus != null) focusHadith(r.b, r.focus); else if (y == null) scrollTo(0, 0);
+    }
+    else if (r.k === 'sbook') { setView('sira', true); await siraBook(); }
+    else if (r.k === 'stl') { setView('sira', true); await siraTimeline(); }
+    else if (r.k === 'ch') { setView('sira', true); await chapter(r.i); }
+  } finally { rendering = false; }
+  if (y != null) requestAnimationFrame(() => { scrollTo(0, y); saveLast(); }); else saveLast();
+}
+function go(r, y) {
+  if (same(r, cur)) { cur = r; return render(r, y); }
+  cur.y = scrollY; stack.push(cur); if (stack.length > 80) stack.shift();
+  cur = r; return render(r, y);
+}
+function enterSearch() { if (!(cur.k === 'tab' && cur.v === 'search')) { cur.y = scrollY; stack.push(cur); cur = {k: 'tab', v: 'search'}; } }
+window.m3back = () => {
+  if (!$('#modal').hidden) { $('#modal').hidden = true; return true; }
+  if (!$('#setp').hidden) { $('#setp').hidden = true; return true; }
+  if (stack.length) { const r = stack.pop(); cur = r; render(r, r.y || 0); return true; }
+  if (!(cur.k === 'tab' && cur.v === 'search')) { cur = {k: 'tab', v: 'search'}; render(cur, 0); return true; }
+  return false;
+};
+// The browser preview has no phone back button: Alt+← / the mouse back button do the same there.
+addEventListener('keydown', e => { if (e.key === 'Escape' || (e.altKey && e.key === 'ArrowLeft')) window.m3back(); });
+
+/* ---------- last place (أكمل من حيث توقفت) ---------- */
+function routeLabel(r) {
+  try {
+    if (r.k === 'sura') return `سورة ${Q.s[r.si].n}` + (r.focus != null ? ` · الآية ${r.focus + 1}` : '');
+    if (r.k === 'kitab') return `${BOOKS[r.b].name} · ${H[r.b][r.s].k}`;
+    if (r.k === 'ch') return `سيرة ابن هشام · ${HB[r.i].t.slice(0, 60)}`;
+  } catch (e) {}
+  return '';
+}
+function saveLast() {
+  if (rendering || !['sura', 'kitab', 'ch'].includes(cur.k)) return;
+  const label = routeLabel(cur); if (!label) return;
+  store.set('m3_last', JSON.stringify({...cur, y: Math.round(scrollY), label}));
+}
+window.m3save = saveLast;
+const lastPlace = () => { try { return JSON.parse(store.get('m3_last') || 'null'); } catch (e) { return null; } };
+let saveT; addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(saveLast, 500); }, {passive: true});
+addEventListener('pagehide', saveLast); document.addEventListener('visibilitychange', () => document.hidden && saveLast());
+function openLast() { const L = lastPlace(); if (!L) return; const y = L.y || 0; delete L.y; delete L.label; go(L, y); }
+
+/* ---------- bookmarks (المحفوظات) ---------- */
+const bms = () => { try { return JSON.parse(store.get('m3_bm') || '[]'); } catch (e) { return []; } };
+const isBm = id => bms().some(x => x.id === id);
+function bmBtn(id) { const on = isBm(id); return `<button class="lnk bm${on ? ' on' : ''}" data-bm="${id}" aria-pressed="${on}">${on ? '🔖 محفوظ' : '🔖 حفظ'}</button>`; }
+function toggleBm(id) {
+  let a = bms();
+  if (a.some(x => x.id === id)) { a = a.filter(x => x.id !== id); toast('تم الحذف من المحفوظات'); }
+  else { a.unshift({id, t: Date.now()}); toast('تم الحفظ في المحفوظات 🔖'); }
+  store.set('m3_bm', JSON.stringify(a));
+  document.querySelectorAll(`[data-bm="${id}"]`).forEach(b => b.outerHTML = bmBtn(id));
+  if (view === 'saved' && cur.k === 'tab') savedView(true);
+}
+function bmInfo(id) {
+  const p = id.split(':');
+  if (p[0] === 'q') { const si = +p[1], ai = +p[2]; return {title: `سورة ${Q.s[si].n} · الآية ${ai + 1}`, text: Q.a[si][ai].replace(MARKS_RE, ''), quran: true}; }
+  if (p[0] === 'ch') { const i = +p[1]; return {title: 'سيرة ابن هشام', text: HB[i].t}; }
+  const b = p[0], i = +p[1], h = H[b][i];
+  return {title: `${BOOKS[b].name} · رقم ${h.n}`, sub: h.k, text: snippet([b, i])};
+}
+async function savedView(keepScroll) {
+  const list = bms(), L = lastPlace();
+  main.innerHTML = '<p class="status">جارٍ التحميل…</p>';
+  await Promise.all([pQ, pB, pM]);
+  if (list.some(x => x.id.startsWith('ch:')) && !HB) HB = await load('data/hisham.json');
+  if (view !== 'saved') return;
+  const y = scrollY;
+  main.innerHTML = `<div class="bar"><h2>المحفوظات<span>${ar(list.length)}</span></h2></div>
+  ${L ? `<button class="btn resume" data-last>أكمل من حيث توقفت<small>${esc(L.label)}</small></button>` : ''}
+  ${list.length ? list.map(({id}) => { let x; try { x = bmInfo(id); } catch (e) { return ''; } return `<article class="card${x.quran ? ' q' : ''}">
+    <p class="${x.quran ? 'qt' : 'ht clip'}" style="${x.quran ? 'font-size:22px' : 'font-size:17px;-webkit-line-clamp:3'}">${esc(x.text)}</p>
+    <div class="src"><b>${esc(x.title)}</b>${x.sub ? `<span>${esc(x.sub)}</span>` : ''}<span class="sp"></span>
+    <button class="lnk" data-open="${id}">افتح في مكانه ←</button>${bmBtn(id)}</div></article>`; }).join('')
+  : `<div class="empty"><p style="font:700 20px Amiri,serif;color:var(--ink)">ما زال ما حفظتي والو</p><p>اضغط «🔖 حفظ» تحت أي آية أو حديث أو باب من السيرة، وغادي تلقاه هنا.</p></div>`}
+  <p class="note">التطبيق كيتفكر وحدو آخر بلاصة كنتي كتقرا فيها (سورة، كتاب من الحديث، باب من السيرة)، باش ترجع ليها من «أكمل من حيث توقفت».</p>`;
+  if (keepScroll) scrollTo(0, y);
+}
+async function openId(id) {
+  await Promise.all([pQ, pB, pM]);
+  const p = id.split(':');
+  if (p[0] === 'q') return go({k: 'sura', si: +p[1], focus: +p[2]});
+  if (p[0] === 'ch') return go({k: 'ch', i: +p[1]});
+  const b = p[0], i = +p[1], A = H[b], k = A[i].k;
+  let s = i; while (s > 0 && A[s - 1].k === k) s--;
+  let e = i; while (e < A.length - 1 && A[e + 1].k === k) e++;
+  go({k: 'kitab', b, s, n: e - s + 1, sh: Math.ceil((i - s + 1) / 25) * 25, focus: i});
+}
+function focusHadith(b, i) {
+  const el = document.getElementById(`h-${b}-${i}`); if (!el) return;
+  el.scrollIntoView({block: 'center'}); el.classList.add('hl'); setTimeout(() => el.classList.remove('hl'), 3500);
+}
+
 /* ---------- theme ---------- */
 function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; $('#theme').textContent = isDark() ? '☀' : '☾'; }
 const isDark = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
@@ -526,25 +642,29 @@ function setView(v, keep) {
   if (v === 'quran') quranList();
   if (v === 'hadith') hadithHome();
   if (v === 'sira') sira();
+  if (v === 'saved') savedView();
   scrollTo(0, 0);
 }
 document.addEventListener('click', async e => {
   const t = e.target.closest('button,[data-ex],.ay'); if (!t) return;
   const d = t.dataset;
-  if (d.v) setView(d.v);
-  else if (d.ex) { $('#q').value = d.ex; runSearch(d.ex); }
-  else if (d.sura) { setView('quran', true); sura(+d.sura); }
-  else if (d.back) setView(d.back);
+  if (d.v) go({k: 'tab', v: d.v});
+  else if (d.ex) { $('#q').value = d.ex; enterSearch(); runSearch(d.ex); }
+  else if (d.bm) toggleBm(d.bm);
+  else if (d.open) openId(d.open);
+  else if ('last' in d) openLast();
+  else if (d.sura) go({k: 'sura', si: +d.sura});
+  else if (d.back) go({k: 'tab', v: d.back});
   else if (d.ev) evidence(+d.ev);
-  else if (d.sv) { setView('sira', true); d.sv === 'book' ? siraBook() : siraTimeline(); }
-  else if (d.ch) { setView('sira', true); chapter(+d.ch); }
+  else if (d.sv) go({k: d.sv === 'book' ? 'sbook' : 'stl'});
+  else if (d.ch) go({k: 'ch', i: +d.ch});
   else if (d.tf) { const [a, b] = d.tf.split(':').map(Number); const card = t.closest('article'); const ex = card.querySelector('.tf'); if (ex) ex.remove(); else { t.textContent = '…'; card.querySelector('.src').insertAdjacentHTML('beforebegin', await tafsirHTML(a, b)); t.textContent = 'التفسير'; } }
-  else if (d.at) { const [a, b] = d.at.split(':').map(Number); setView('quran', true); sura(a, b); }
+  else if (d.at) { const [a, b] = d.at.split(':').map(Number); go({k: 'sura', si: a, focus: b}); }
   else if (d.tfs) { const [a, b] = d.tfs.split(':').map(Number); tafsirSheet(a, b); }
   else if ('close' in d) $('#modal').hidden = true;
   else if (d.sh) sharhSheet(d.sh);
-  else if (d.book) { setView('hadith', true); bookIndex(d.book); }
-  else if (d.kitab) { const [b, s, n, sh] = d.kitab.split(':'); setView('hadith', true); kitab(b, +s, +n, sh ? +sh : 25); if (!sh) scrollTo(0, 0); }
+  else if (d.book) go({k: 'book', b: d.book});
+  else if (d.kitab) { const [b, s, n, sh] = d.kitab.split(':'); if (sh) { cur.sh = +sh; kitab(b, +s, +n, +sh); } else go({k: 'kitab', b, s: +s, n: +n}); }
   else if ('moreres' in d) { lastSearch.lim = (lastSearch.lim || 15) + 15; renderResults(); }
   else if ('more' in d) { t.previousElementSibling.classList.remove('clip'); t.remove(); }
   else if (d.copy) {
@@ -562,7 +682,7 @@ $('#gsave').onclick = async () => {
   try { const r = await gemini('أجب بـ JSON فقط: {"ok":true}'); m.textContent = /ok/.test(r.text) ? 'يعمل ✓ البحث صار ذكياً.' : 'وصل الرد لكن بشكل غريب، جرّب البحث.'; }
   catch (e) { m.textContent = e.code === 'bad_key' ? 'المفتاح غير صحيح.' : e.code === 'offline' ? 'لا يوجد إنترنت، المفتاح محفوظ وسيعمل عند الاتصال.' : e.code === 'rate_limited' ? 'المفتاح صحيح لكن الحد اليومي انتهى.' : 'تعذّر الاتصال الآن.'; }
 };
-$('#f').addEventListener('submit', e => { e.preventDefault(); $('#q').blur(); runSearch($('#q').value); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); $('#q').blur(); enterSearch(); runSearch($('#q').value); });
 home();
 }
 </script>

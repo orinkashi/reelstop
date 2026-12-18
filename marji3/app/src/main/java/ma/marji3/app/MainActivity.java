@@ -44,8 +44,19 @@ public class MainActivity extends Activity {
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
+    // The page keeps its own history of screens (sura, kitab, chapter...). Back asks the page first;
+    // only when it has nowhere left to go does the app close.
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+        if (web == null) { super.onBackPressed(); return; }
+        web.evaluateJavascript("(window.m3back && window.m3back()) ? 1 : 0", v -> {
+            if (!"1".equals(v)) finish();
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (web != null) web.evaluateJavascript("window.m3save && window.m3save()", null);
     }
 }
