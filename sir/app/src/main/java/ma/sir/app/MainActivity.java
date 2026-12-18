@@ -60,7 +60,20 @@ public class MainActivity extends Activity implements LocationListener {
         });
         stop.setOnClickListener(v ->
             Toast.makeText(this, "Ghbes 3lih chwiya bach tsali", Toast.LENGTH_SHORT).show());
-        stop.setOnLongClickListener(v -> { send(RecService.STOP); h.postDelayed(this::refresh, 300); return true; });
+        stop.setOnLongClickListener(v -> {
+            send(RecService.STOP);
+            // When the run is saved, show the circuit right away.
+            h.postDelayed(() -> { refresh(); openRoute(); }, 600);
+            return true;
+        });
+        // Tap the last run line to see its circuit again.
+        last.setOnClickListener(v -> openRoute());
+    }
+
+    private void openRoute() {
+        if (RecService.running) return;
+        if (new java.io.File(getFilesDir(), RecService.ROUTE_FILE).exists())
+            startActivity(new Intent(this, RouteActivity.class));
     }
 
     private void send(String action) {
@@ -127,7 +140,9 @@ public class MainActivity extends Activity implements LocationListener {
         else { main.setText("PAUSE"); main.setBackgroundColor(0xFF424242); }
         stop.setVisibility(run ? View.VISIBLE : View.GONE);
         time.setTextColor(run && RecService.paused ? 0xFFFFB300 : 0xFFFFFFFF);
-        last.setText(run ? "" : getSharedPreferences("sir", MODE_PRIVATE).getString("last", ""));
+        String l = getSharedPreferences("sir", MODE_PRIVATE).getString("last", "");
+        boolean hasRoute = new java.io.File(getFilesDir(), RecService.ROUTE_FILE).exists();
+        last.setText(run ? "" : l + (hasRoute && !l.isEmpty() ? "\n🗺 Kliki hna tchouf l circuit" : ""));
     }
 
     @Override public void onLocationChanged(Location l) {

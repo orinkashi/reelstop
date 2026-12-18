@@ -39,6 +39,9 @@ public class RecService extends Service implements LocationListener {
     static volatile long lastFixMs;
     static volatile String type = "running";
     static volatile int points;
+    /** The route of the current run, for the circuit screen: {lat, lon}, or null where a pause split it. */
+    static final java.util.ArrayList<double[]> track = new java.util.ArrayList<>();
+    static final String ROUTE_FILE = "last_route.txt";
 
     private LocationManager lm;
     private PowerManager.WakeLock wake;
@@ -71,6 +74,8 @@ public class RecService extends Service implements LocationListener {
     private void start(String t) {
         type = t == null ? "running" : t;
         iso.setTimeZone(TimeZone.getTimeZone("UTC"));
+        synchronized (track) { track.clear(); }
+        new File(getFilesDir(), ROUTE_FILE).delete();   // never show an old circuit for a new run
         distM = 0; activeMs = 0; points = 0; prev = null; nextKm = 1; newSegment = false;
         segStartMs = SystemClock.elapsedRealtime();
         running = true; paused = false;
@@ -123,9 +128,10 @@ public class RecService extends Service implements LocationListener {
     }
 
     private void writePoint(Location l) {
+        synchronized (track) { track.add(new double[]{l.getLatitude(), l.getLongitude()}); }
         if (gpx == null) return;
         try {
-            if (newSegment && points > 0) { gpx.write("  </trkseg>\n  <trkseg>\n"); }
+            if (newSegment && points > 0) { gpx.write("  </trkseg>\n  <trkseg>\n"); synchronized (track) { track.add(null); } }
             newSegment = false;
             gpx.write(String.format(Locale.US, "   <trkpt lat=\"%.7f\" lon=\"%.7f\">%s<time>%s</time></trkpt>\n",
                 l.getLatitude(), l.getLongitude(),
@@ -147,11 +153,22 @@ public class RecService extends Service implements LocationListener {
         String summary;
         if (points < 2 && file != null) { file.delete(); summary = "Ma tsjjel walo (GPS ma l9ach)"; }
         else summary = String.format(Locale.US, "Akhir kherja: %.2f km · %s", distM / 1000, MainActivity.fmt(activeMs));
+        if (points >= 2) saveRoute(summary);
         getSharedPreferences("sir", MODE_PRIVATE).edit().putString("last", summary).apply();
         buzz(400);
         if (wake != null && wake.isHeld()) wake.release();
         stopForeground(true);
         stopSelf();
+    }
+
+    /** Keeps the last route in a small file so the circuit can be shown again later. */
+    private void saveRoute(String summary) {
+        try (BufferedWriter w = new BufferedWriter(new FileWriter(new File(getFilesDir(), ROUTE_FILE)))) {
+            w.write(type + "\n" + summary + "\n");
+            synchronized (track) {
+                for (double[] p : track) w.write(p == null ? "-\n" : String.format(Locale.US, "%.7f,%.7f\n", p[0], p[1]));
+            }
+        } catch (Exception ignored) { }
     }
 
     private void buzz(long ms) {
