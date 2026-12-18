@@ -114,7 +114,7 @@ button.num{background:none;border:0;padding:0 2px;cursor:pointer;font-size:inher
     <p id="gmsg" style="margin:8px 0 0;font-size:14px"></p>
   </div>
   <form id="f" role="search">
-    <input id="q" type="search" placeholder="ابحث عن موضوع: التخفيف، بر الوالدين، الصبر…" autocomplete="off" aria-label="بحث">
+    <input id="q" type="search" placeholder="موضوع أو رقم: الصبر، 4974، 2:255، البقرة 255…" autocomplete="off" aria-label="بحث">
     <button class="btn" aria-label="ابحث">بحث</button>
   </form>
   <div class="status" id="st">جارٍ تحميل النصوص…</div>
@@ -332,15 +332,54 @@ function quranCard(si, ai, ws) {
   <div class="src"><b>سورة ${esc(s.n)}</b><span>الآية ${ai + 1}</span><span class="sp"></span>
   <button class="lnk" data-at="${si}:${ai}">في السورة</button><button class="lnk" data-tf="${si}:${ai}">التفسير</button>${bmBtn(`q:${si}:${ai}`)}<button class="lnk" data-copy="q:${si}:${ai}">نسخ</button><a href="https://quran.com/${si + 1}/${ai + 1}" target="_blank" rel="noopener">تحقق في Quran.com ↗</a></div></article>`;
 }
-function hadithCard(b, i, ws, full) {
+function hadithCard(b, i, ws, full, inBook) {
   const h = H[b][i], long = !full && h.t.length > 700;
   const num = h.L ? esc(h.L) : h.c ? `طريق آخر للحديث رقم ${esc(h.n)}` : `رقم ${esc(h.n)}`;
   return `<article class="card" id="h-${b}-${i}"><p class="ht${long ? ' clip' : ''}">${ws ? highlight(h.t, ws) : esc(h.t)}</p>
   ${long ? '<button class="lnk" data-more>اقرأ الحديث كاملاً</button>' : ''}
   <div class="src"><span class="badge">صحيح</span><b>${BOOKS[b].name}</b><span>${num}</span><span>${esc(h.k)}</span><span class="sp"></span>
-  ${hasSharh(b, i) ? `<button class="lnk" data-sh="${b}:${i}">الشرح</button>` : ''}${bmBtn(`${b}:${i}`)}<button class="lnk" data-copy="${b}:${i}">نسخ</button><a href="${esc(h.u)}" target="_blank" rel="noopener">تحقق في Sunnah.com ↗</a></div></article>`;
+  ${inBook ? '' : `<button class="lnk" data-open="${b}:${i}">في الكتاب</button>`}${hasSharh(b, i) ? `<button class="lnk" data-sh="${b}:${i}">الشرح</button>` : ''}${bmBtn(`${b}:${i}`)}<button class="lnk" data-copy="${b}:${i}">نسخ</button><a href="${esc(h.u)}" target="_blank" rel="noopener">تحقق في Sunnah.com ↗</a></div></article>`;
 }
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1600); };
+
+/* ---------- search by number: hadith number, sura number, sura + verse ---------- */
+const toLat = t => String(t).replace(/[٠-٩]/g, c => c.charCodeAt(0) - 1632).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 1776);
+function suraByName(name) {
+  const f = norm(name).replace(/\s/g, '').replace(/^سوره/, ''), l = name.toLowerCase().replace(/[^a-z]/g, '');
+  if (!f && !l) return -1;
+  const sq = x => norm(x).replace(/\s/g, '');
+  let i = Q.s.findIndex(s => (f && sq(s.n) === f) || (l && s.tr.toLowerCase().replace(/[^a-z]/g, '') === l));
+  if (i < 0 && f.length > 2) i = Q.s.findIndex(s => sq(s.n).includes(f) || f.includes(sq(s.n)));
+  if (i < 0 && l.length > 3) i = Q.s.findIndex(s => s.tr.toLowerCase().replace(/[^a-z]/g, '').includes(l));
+  return i;
+}
+// "2:255", "2 255", "البقرة 255", "سورة البقرة: 255", "baqarah 255" → [sura index, verse index]
+function ayahRef(text) {
+  const t = toLat(text).trim();
+  let m = t.match(/^(\d{1,3})\s*[:：\/.\-،,\s]\s*(\d{1,3})$/), si, ai;
+  if (m) { si = +m[1] - 1; ai = +m[2] - 1; }
+  else if ((m = t.match(/^(\D+?)\s*[:،,\s]\s*(\d{1,3})$/))) { si = suraByName(m[1]); ai = +m[2] - 1; }
+  else return null;
+  return Q.s[si] && ai >= 0 && ai < Q.s[si].c ? [si, ai] : null;
+}
+// A query that is a number (optionally with the book's name). null when it is a normal topic search.
+function numLookup(text) {
+  const t = toLat(text).trim();
+  const ref = ayahRef(t); if (ref) return {q: [ref], s: [], h: []};
+  const only = /مسلم|muslim/i.test(t) ? 'm' : /بخاري|البخاري|bukh?ari|boukhari/i.test(t) ? 'b' : null;
+  const rest = t.replace(/صحيح|البخاري|بخاري|مسلم|bukh?ari|boukhari|muslim|sahih|رقم|حديث|الحديث|hadith|#|n°|no\.?/gi, '').trim();
+  if (!/^\d{1,6}$/.test(rest)) return null;
+  const n = rest.replace(/^0+/, ''), h = [];
+  for (const b of ['b', 'm']) if (!only || only === b) H[b].forEach((x, i) => { if (x.n === n) h.push([b, i]); });
+  return {q: [], s: !only && +n >= 1 && +n <= 114 ? [+n - 1] : [], h: h.slice(0, 10), n};
+}
+function numHTML(r) {
+  if (!r.q.length && !r.s.length && !r.h.length) return `<div class="empty"><p>ما لقيت حتى نص بهاد الرقم (${esc(r.n || '')}).</p><p>صحيح البخاري فيه من 1 حتى 7563، وصحيح مسلم من 1 حتى 3033، والقرآن فيه 114 سورة.</p></div>`;
+  const sur = r.s.map(si => `<button class="item" data-sura="${si}" style="width:100%;margin-bottom:12px"><i>${si + 1}</i><span><b>سورة ${esc(Q.s[si].n)}</b><small>السورة رقم ${si + 1} · ${Q.s[si].c} آية</small></span></button>`).join('');
+  return (r.q.length ? `<h2>القرآن الكريم</h2>${r.q.map(([si, ai]) => quranCard(si, ai)).join('')}` : '')
+    + (r.h.length ? `<h2>الحديث رقم ${esc(r.n)}<span>${r.h.length}</span></h2>${r.h.map(([b, i]) => hadithCard(b, i, null, true)).join('')}` : '')
+    + (sur ? `<h2>السورة رقم ${esc(r.n)}</h2>${sur}` : '');
+}
 
 /* ---------- search view ---------- */
 function home() {
@@ -353,6 +392,9 @@ function home() {
 async function runSearch(text) {
   text = text.trim(); if (!text) return;
   setView('search', true);
+  await Promise.all([pQ, pB, pM, pSH]);
+  const nl = numLookup(text);
+  if (nl) { lastSearch = {text, num: nl}; renderResults(); scrollTo(0, 0); return; }
   if (!ready) { st.textContent = 'انتظر قليلاً، النصوص ما زالت تُحمَّل…'; await new Promise(r => { const i = setInterval(() => ready && (clearInterval(i), r()), 200); }); }
   st.textContent = 'جارٍ البحث…'; $('#chips').innerHTML = ''; main.innerHTML = '';
   const own = text.match(/[\u0621-\u064A\u064B-\u0652]+|[a-zA-Z0-9]{2,}/g) || [];
@@ -373,6 +415,7 @@ async function runSearch(text) {
   }
 }
 function renderResults() {
+  if (lastSearch.num) { const r = lastSearch.num; st.textContent = r.q.length ? 'الآية بالرقم:' : `البحث بالرقم ${r.n}:`; $('#chips').innerHTML = ''; main.innerHTML = numHTML(r); return; }
   const {ex, res, ws} = lastSearch;
   const lim = lastSearch.lim || 15;
   const top = res.items.length ? res.items[0][res.items[0].length - 2] : 0;
@@ -401,11 +444,15 @@ function renderResults() {
 async function quranList(filter = '') {
   await pQ;
   const f = norm(filter).replace(/\s/g, '');
-  const items = Q.s.filter(s => !f || norm(s.n).includes(f) || s.tr.toLowerCase().includes(filter.toLowerCase()) || String(s.i) === filter.trim());
+  const fl = toLat(filter).trim(), isNum = /^\d+$/.test(fl);
+  const items = Q.s.filter(s => isNum ? String(s.i) === fl.replace(/^0+/, '') : !f || norm(s.n).includes(f) || s.tr.toLowerCase().includes(filter.toLowerCase()));
+  const ref = filter.trim() ? ayahRef(filter) : null;
   main.innerHTML = `<div class="bar"><h2>سور القرآن الكريم</h2></div>
-  <input type="search" id="sf" placeholder="ابحث عن سورة" value="${esc(filter)}" style="width:100%;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);margin-bottom:12px">
+  <input type="search" id="sf" placeholder="اسم السورة أو رقمها، أو سورة وآية: 2:255، البقرة 255" value="${esc(filter)}" enterkeyhint="go" style="width:100%;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);margin-bottom:12px">
+  ${ref ? `<button class="btn resume" data-at="${ref[0]}:${ref[1]}">اذهب إلى الآية<small>سورة ${esc(Q.s[ref[0]].n)} · الآية ${ref[1] + 1}</small></button>` : ''}
   <div class="list">${items.map(s => `<button class="item" data-sura="${s.i - 1}"><i>${s.i}</i><span><b>${esc(s.n)}</b><small>${s.c} آية · ${s.ty === 'meccan' ? 'مكية' : 'مدنية'}</small></span></button>`).join('')}</div>`;
   const sf = $('#sf'); sf.oninput = () => { const v = sf.value; quranList(v).then(() => { const n = $('#sf'); n.focus(); n.setSelectionRange(v.length, v.length); }); };
+  sf.onkeydown = e => { if (e.key !== 'Enter') return; e.preventDefault(); sf.blur(); if (ref) go({k: 'sura', si: ref[0], focus: ref[1]}); else if (items.length === 1) go({k: 'sura', si: items[0].i - 1}); };
 }
 async function sura(si, focus) {
   await pQ; const s = Q.s[si];
@@ -423,10 +470,19 @@ async function sura(si, focus) {
 
 /* ---------- hadith view ---------- */
 async function hadithHome() {
-  main.innerHTML = `<div class="bar"><h2>كتب الحديث</h2></div><div class="list">
+  main.innerHTML = `<div class="bar"><h2>كتب الحديث</h2></div>
+  <form id="hf" style="margin-bottom:12px"><input type="search" id="hq" inputmode="search" placeholder="رقم الحديث (مثلاً 4974) أو موضوع" autocomplete="off" aria-label="رقم الحديث أو موضوع">
+  <button class="btn" aria-label="ابحث">ابحث</button></form><div id="hres"></div><div class="list">
   <button class="item" data-book="b"><i>١</i><span><b>صحيح البخاري</b><small>الإمام محمد بن إسماعيل البخاري</small></span></button>
   <button class="item" data-book="m"><i>٢</i><span><b>صحيح مسلم</b><small>الإمام مسلم بن الحجاج</small></span></button></div>
   <p class="note">كل أحاديث الصحيحين صحيحة عند أهل العلم. النص من Sunnah.com وتمت مقارنته بمصدر ثانٍ.</p>`;
+  $('#hf').onsubmit = async e => {
+    e.preventDefault(); const text = $('#hq').value.trim(); if (!text) return; $('#hq').blur();
+    await Promise.all([pQ, pB, pM, pSH]);
+    const nl = numLookup(text);
+    if (nl && !nl.q.length) { $('#hres').innerHTML = numHTML({...nl, s: []}); return; }
+    $('#q').value = text; enterSearch(); runSearch(text);
+  };
 }
 async function bookIndex(b) {
   main.innerHTML = '<p class="status">جارٍ التحميل…</p>';
@@ -434,13 +490,23 @@ async function bookIndex(b) {
   const ks = []; H[b].forEach((h, i) => { if (!ks.length || ks[ks.length - 1].k !== h.k) ks.push({k: h.k, i, n: 0}); ks[ks.length - 1].n++; });
   main.innerHTML = `<div class="bar"><button class="ghost" data-back="hadith">→ الكتب</button><h2>${BOOKS[b].name}<span>${ks.length} كتاباً</span></h2></div>
   <p class="note">الأحاديث اللي عندها شرح فيها زر «الشرح» (من موسوعة الأحاديث النبوية، HadeethEnc.com). عدد الأبواب اللي فيها شرح مكتوب تحت كل باب.</p>
-  <div class="list" style="grid-template-columns:1fr">${ks.map((k, j) => { let sh = 0; for (let x = k.i; x < k.i + k.n; x++) if (hasSharh(b, x)) sh++; return `<button class="item" data-kitab="${b}:${k.i}:${k.n}"><i>${j + 1}</i><span><b>${esc(k.k)}</b><small>${k.n} حديثاً${sh ? ` · ${sh} مشروح` : ''}</small></span></button>`; }).join('')}</div>`;
+  <form id="bf" style="margin-bottom:12px"><input type="search" id="bq" placeholder="رقم الحديث فـ ${BOOKS[b].name}، أو اسم الكتاب" autocomplete="off" aria-label="رقم الحديث أو اسم الكتاب">
+  <button class="btn" aria-label="اذهب">اذهب</button></form>
+  <div class="list" id="kl" style="grid-template-columns:1fr">${ks.map((k, j) => { let sh = 0; for (let x = k.i; x < k.i + k.n; x++) if (hasSharh(b, x)) sh++; return `<button class="item" data-kitab="${b}:${k.i}:${k.n}"><i>${j + 1}</i><span><b>${esc(k.k)}</b><small>${k.n} حديثاً${sh ? ` · ${sh} مشروح` : ''}</small></span></button>`; }).join('')}</div>`;
   scrollTo(0, 0);
+  const bq = $('#bq');
+  bq.oninput = () => { const f = norm(bq.value).replace(/\s/g, ''); document.querySelectorAll('#kl .item').forEach(it => it.hidden = !!f && !/^\d+$/.test(toLat(bq.value).trim()) && !norm(it.textContent).replace(/\s/g, '').includes(f)); };
+  $('#bf').onsubmit = e => {
+    e.preventDefault(); const n = toLat(bq.value).trim().replace(/^0+/, ''); if (!/^\d+$/.test(n)) return;
+    const i = H[b].findIndex(x => x.n === n);
+    if (i < 0) { toast(`ما كاينش الحديث رقم ${n} فـ ${BOOKS[b].name}`); return; }
+    bq.blur(); openId(`${b}:${i}`);
+  };
 }
 function kitab(b, start, n, shown = 25) {
   const hs = H[b].slice(start, start + n);
   main.innerHTML = `<div class="bar"><button class="ghost" data-book="${b}">→ ${BOOKS[b].name}</button><h2>${esc(hs[0].k)}<span>${n}</span></h2></div>
-  ${hs.slice(0, shown).map((h, j) => hadithCard(b, start + j)).join('')}
+  ${hs.slice(0, shown).map((h, j) => hadithCard(b, start + j, null, false, true)).join('')}
   ${shown < n ? `<button class="ghost" style="width:100%;height:48px" data-kitab="${b}:${start}:${n}:${shown + 25}">عرض المزيد (${n - shown})</button>` : ''}`;
 }
 
@@ -456,11 +522,12 @@ async function siraBook(filter = '') {
   if (!HB) HB = await load('data/hisham.json');
   const last = +store.get('hisham_last') || 0;
   const f = norm(filter).replace(/\s/g, '');
-  const list = HB.map((c, i) => [c, i]).filter(([c]) => !f || norm(c.t + ' ' + c.s.map(x => x.t || '').join(' ')).replace(/\s/g, '').includes(f));
+  const isNum = /^\d+$/.test(toLat(filter).trim());
+  const list = HB.map((c, i) => [c, i]).filter(([c, i]) => isNum ? String(i + 1) === toLat(filter).trim() : !f || norm(c.t + ' ' + c.s.map(x => x.t || '').join(' ')).replace(/\s/g, '').includes(f));
   main.innerHTML = siraTabs('book') + `<div class="bar"><h2>السيرة النبوية لابن هشام<span>${ar(HB.length)} باباً</span></h2></div>
   <p class="note">${esc(BOOK_NOTE)}</p>
   ${last ? `<button class="btn" data-ch="${last}" style="width:100%;margin-bottom:10px">أكمل القراءة: ${esc(HB[last].t.slice(0, 60))}</button>` : ''}
-  <input type="search" id="cf" placeholder="ابحث عن باب: الهجرة، بدر، خديجة…" value="${esc(filter)}" style="width:100%;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);margin-bottom:12px">
+  <input type="search" id="cf" placeholder="اسم الباب أو رقمه: الهجرة، بدر، 120…" value="${esc(filter)}" style="width:100%;height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);margin-bottom:12px">
   <div class="list" style="grid-template-columns:1fr">${list.map(([c, i]) => `<button class="item" data-ch="${i}"><i>${ar(i + 1)}</i><span><b style="font-size:17px">${esc(c.t)}</b></span></button>`).join('')}</div>`;
   const cf = $('#cf'); cf.oninput = () => { const v = cf.value; siraBook(v).then(() => { const n = $('#cf'); n.focus(); n.setSelectionRange(v.length, v.length); }); };
 }
