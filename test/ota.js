@@ -1,6 +1,6 @@
 const {execSync}=require('child_process'),fs=require('fs');const P='com.omar.dftar';
 const sh=c=>execSync(c,{encoding:'utf8',maxBuffer:1e8}).trim(),wait=ms=>new Promise(r=>setTimeout(r,ms));
-const start=async()=>{sh(`adb shell am start -W -n ${P}/.MainActivity`);await wait(6000)},stop=()=>sh(`adb shell am force-stop ${P}`);
+const start=async()=>{sh(`adb shell am start -W -n ${P}/.MainActivity`);for(let i=0;i<30;i++){await wait(1000);try{sh(`adb shell pidof ${P}`);break}catch(e){}}await wait(6000)},stop=()=>sh(`adb shell am force-stop ${P}`);
 async function ev(expr){const pid=sh(`adb shell pidof ${P}`);sh('adb forward --remove-all');sh(`adb forward tcp:9333 localabstract:webview_devtools_remote_${pid}`);
  const t=(await (await fetch('http://127.0.0.1:9333/json')).json()).find(x=>x.type==='page');const ws=new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/,'ws://127.0.0.1:9333'));await new Promise((a,b)=>{ws.onopen=a;ws.onerror=b});
  const r=await new Promise(a=>{ws.onmessage=m=>{const j=JSON.parse(m.data);if(j.id===1)a(j)};ws.send(JSON.stringify({id:1,method:'Runtime.evaluate',params:{expression:expr,awaitPromise:true,returnByValue:true}}))});ws.close();
@@ -18,4 +18,4 @@ const check=async(n,f)=>{const g=JSON.parse(await ev(GET));console.log('RESULT',
  sh('adb push bad.html /data/local/tmp/bad.html');sh('adb shell chmod 644 /data/local/tmp/bad.html');sh(`adb shell run-as ${P} cp /data/local/tmp/bad.html files/web/index.html`);
  for(let i=0;i<2;i++){await start();await check('broken start '+(i+1),g=>g.v==='30');stop()}
  await start();await check('back to good page',g=>g.v==='25'&&g.ls==='keep'&&g.idb==='keep'&&g.tabs>=5);
- console.log('RESULT ALL OK')})().catch(e=>{console.log('RESULT ERROR',e.stack||e);console.log(sh('adb logcat -d -t 80 *:E'));process.exit(1)});
+ console.log('RESULT ALL OK')})().catch(e=>{console.log('RESULT ERROR',e.stack||e);console.log('RESULT LOG',sh("adb logcat -d | grep -E 'FATAL|AndroidRuntime|dftar' | tail -40"));process.exit(1)});
