@@ -23,6 +23,9 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Same page on the site and in the APK
+        run: cp docs/index.html app/src/main/assets/index.html
+
       - name: Build
         run: gradle assembleDebug
 

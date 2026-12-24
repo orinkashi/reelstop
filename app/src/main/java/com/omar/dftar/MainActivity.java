@@ -29,11 +29,19 @@ public class MainActivity extends Activity {
     private static final int SAVE_ONE = 2;
     private static final int SAVE_MANY = 3;
     private WebView web;
+    private Updater updater;
+    private boolean clearHistory;
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingBytes;
     private String pendingJson;
 
     public class Bridge {
+        /** The page calls this once it has started without an error. */
+        @JavascriptInterface
+        public void ready() {
+            updater.ready();
+        }
+
         @JavascriptInterface
         public void saveFile(final String name, final String mime, final String b64) {
             runOnUiThread(new Runnable() {
@@ -121,13 +129,22 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        updater = new Updater(this);
         web = new WebView(this);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                if (clearHistory) {
+                    clearHistory = false;
+                    view.clearHistory();
+                }
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "DftarAndroid");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -160,11 +177,37 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (savedInstanceState != null) {
-            web.restoreState(savedInstanceState);
-        } else {
-            web.loadUrl("file:///android_asset/index.html");
+        web.loadUrl(updater.url());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updater.check(new Runnable() {
+            public void run() {
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        showUpdate();
+                    }
+                });
+            }
+        });
+    }
+
+    /** Opens the new page now, unless the user is in the middle of something: then at the next start. */
+    private void showUpdate() {
+        if (isFinishing() || isDestroyed()) {
+            return;
         }
+        web.evaluateJavascript("!!(window.dftarCanReload&&dftarCanReload())", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String ok) {
+                if ("true".equals(ok) && !isDestroyed()) {
+                    clearHistory = true;
+                    web.loadUrl(updater.url());
+                }
+            }
+        });
     }
 
     @Override
@@ -232,12 +275,6 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        web.saveState(outState);
     }
 
     @Override

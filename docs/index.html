@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="dftar-version" content="25">
 <title>Dftar</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -172,6 +173,7 @@ const I18N={
 'Ma kayna ta habit. Zid wa7da lfo9.':["Aucune habitude. Ajoute-en une ci-dessus.","No habits yet. Add one above."],
 '+3 kol habit w kol tache f nharha · +3 bonus kol 3 ayam streak · −1 ila fatek nhar':["+3 par jour · +3 bonus tous les 3 jours de série · −1 par jour manqué","+3 per day · +3 bonus every 3-day streak · −1 per missed day"],
 'Import mn Claude':["Importer depuis Claude","Import from Claude"],'Lessa9 hna l-code li 3tak Claude':["Colle ici le code donné par Claude","Paste the code Claude gave you"],'Zid l-plan':["Ajouter le plan","Add the plan"],
+'Dftar tjedded ✓':["Dftar est à jour ✓","Dftar was updated ✓"],
 'Projet jdid':["Nouveau projet","New project"],'Smiya dial l-projet':["Nom du projet","Project name"],'L-hadaf dialek':["Ton objectif","Your goal"],
 'Individuel':["Individuel","Solo"],'Équipe':["Équipe","Team"],'Zid l-projet':["Ajouter le projet","Add project"],'Ma kayn ta projet.':["Aucun projet.","No projects yet."],
 'Bla deadline':["Sans deadline","No deadline"],'Lyoum akhir nhar':["Dernier jour aujourd'hui","Last day today"],'← Projets':["← Projets","← Projects"],
@@ -840,6 +842,14 @@ app.addEventListener('change',e=>{const el=e.target,p=cur();if(!p)return;
 });
 if(extendRecs())writeLocal();
 render();trDom(document.body);syncRem();
+// Updates without a new APK: raise the dftar-version number at the top with every change.
+window.dftarCanReload=()=>{const a=document.activeElement;
+  if(undo||SND.cur||document.getElementById('sheet').classList.contains('on')||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))return false;
+  if(nv.edit||nv.imgs.length||nv.files.length)return false;
+  return ![...app.querySelectorAll('textarea,input:not([type]),input[type=text]')].some(x=>x.value.trim()&&x.value!==x.defaultValue)};
+{const V=document.querySelector('meta[name=dftar-version]').content;let o=null;try{o=localStorage.getItem('dftar-version');localStorage.setItem('dftar-version',V)}catch(e){}
+  if(o&&o!==V)toast2(tr('Dftar tjedded ✓'))}
+if(window.DftarAndroid&&DftarAndroid.ready)DftarAndroid.ready();
 }
 </script>
 </body>
