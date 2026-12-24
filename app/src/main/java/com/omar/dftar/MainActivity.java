@@ -31,6 +31,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private Updater updater;
     private boolean clearHistory;
+    private boolean pending;
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingBytes;
     private String pendingJson;
@@ -40,6 +41,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void ready() {
             updater.ready();
+            runOnUiThread(new Runnable() {
+                public void run() {
+                    if (pending) {
+                        showUpdate();
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
@@ -183,10 +191,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pending) {
+            showUpdate();
+        }
         updater.check(new Runnable() {
             public void run() {
                 runOnUiThread(new Runnable() {
                     public void run() {
+                        pending = true;
                         showUpdate();
                     }
                 });
@@ -194,7 +206,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Opens the new page now, unless the user is in the middle of something: then at the next start. */
+    /** Opens the new page now, unless the user is in the middle of something: then when they come back to the app. */
     private void showUpdate() {
         if (isFinishing() || isDestroyed()) {
             return;
@@ -202,7 +214,8 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("!!(window.dftarCanReload&&dftarCanReload())", new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String ok) {
-                if ("true".equals(ok) && !isDestroyed()) {
+                if ("true".equals(ok) && pending && !isDestroyed()) {
+                    pending = false;
                     clearHistory = true;
                     web.loadUrl(updater.url());
                 }
