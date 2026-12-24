@@ -11,6 +11,7 @@ const check=async(n,f)=>{const g=JSON.parse(await ev(GET));console.log('RESULT',
 (async()=>{
  sh('adb install old.apk');await start();await ev(SET);await wait(3000);await check('old apk',g=>g.url.includes('android_asset')&&!g.v);stop();
  sh('adb install -r new.apk');await start();await wait(12000);
+ console.log('RESULT debug',await ev('JSON.stringify([dftarCanReload(),document.activeElement.tagName,navigator.onLine])'),sh(`adb shell run-as ${P} ls -laR files shared_prefs`),sh(`adb shell run-as ${P} cat shared_prefs/dftar-update.xml || true`).replace(/\n/g,' '),(await ev("fetch('https://raw.githubusercontent.com/orinkashi/reelstop/dftar-ota-test/test/v26.html').then(r=>r.status+' '+r.headers.get('etag'),e=>String(e))")));
  await check('updated by itself',g=>g.v==='26'&&g.url.startsWith('file:///data')&&g.ls==='keep'&&g.idb==='keep'&&g.tabs>=5);
  stop();await start();await check('restart',g=>g.v==='26'&&g.ls==='keep'&&g.idb==='keep');stop();
  fs.writeFileSync('bad.html','<meta name="dftar-version" content="30"><title>Dftar</title><script>throw 1</script></html>');
