@@ -1,46 +1,24 @@
-name: Build APK
-
-on:
-  push:
-    branches: [dftar]
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
+name: OTA test
+on: {push: {branches: [dftar-ota-test]}}
+permissions: {contents: read}
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
+        with: {distribution: temurin, java-version: '17'}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Same page on the site and in the APK
-        run: cp docs/index.html app/src/main/assets/index.html
-
-      - name: Build
-        run: gradle assembleDebug
-
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Dftar.apk
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Dftar.apk
-          path: Dftar.apk
-
-      - name: Publish release (lien direct)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: dftar
-          name: Dftar (dernière version)
-          make_latest: false
-          files: Dftar.apk
+        with: {gradle-version: '8.9'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: |
+          sed -i 's#https://orinkashi.github.io/reelstop/index.html#https://raw.githubusercontent.com/orinkashi/reelstop/dftar-ota-test/test/v26.html#' app/src/main/java/com/omar/dftar/Updater.java
+          gradle assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk new.apk
+          curl -fsSL -o old.apk https://github.com/orinkashi/reelstop/releases/download/dftar/Dftar.apk
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: 34, target: google_apis, arch: x86_64, disable-animations: true, script: node test/ota.js}
