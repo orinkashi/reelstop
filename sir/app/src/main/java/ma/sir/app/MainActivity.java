@@ -40,6 +40,8 @@ public class MainActivity extends Activity implements LocationListener {
         pace = findViewById(R.id.pace); paceUnit = findViewById(R.id.paceUnit); typeBtn = findViewById(R.id.type);
         last = findViewById(R.id.last); main = findViewById(R.id.main); stop = findViewById(R.id.stop);
         History.importOldRoute(this);
+        if (!RecService.running) new Thread(() ->
+            Records.learnOldRuns(getSharedPreferences("sir", MODE_PRIVATE), getExternalFilesDir(null))).start();
         lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         type = getSharedPreferences("sir", MODE_PRIVATE).getString("type", "running");
 
@@ -68,7 +70,8 @@ public class MainActivity extends Activity implements LocationListener {
                 refresh();
                 java.io.File f = RecService.lastSaved;
                 if (!RecService.running && f != null)
-                    startActivity(new Intent(this, RouteActivity.class).putExtra("file", f.getPath()));
+                    startActivity(new Intent(this, RecService.record == null ? RouteActivity.class : RecordActivity.class)
+                        .putExtra("file", f.getPath()).putExtra("record", RecService.record));
             }, 600);
             return true;
         });

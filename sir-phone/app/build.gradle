@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+    // Same key as Omar's other apps (GitHub secrets OMAR_KEYSTORE_B64 / OMAR_KEYSTORE_PASS), never in the code.
+    signingConfigs {
+        debug {
+            if (System.getenv('OMAR_KS_PATH')) {
+                storeFile file(System.getenv('OMAR_KS_PATH'))
+                storePassword System.getenv('OMAR_KS_PASS')
+                keyAlias 'omar'
+                keyPassword System.getenv('OMAR_KS_PASS')
+            }
+        }
+    }
+    namespace 'ma.sir.phone'
+    compileSdk 34
+    defaultConfig { applicationId 'ma.sir.phone'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+// No libraries: plain Android and a WebView. Leaflet (map) is bundled in assets/leaflet.

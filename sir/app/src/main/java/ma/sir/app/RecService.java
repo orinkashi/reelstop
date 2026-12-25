@@ -43,6 +43,8 @@ public class RecService extends Service implements LocationListener {
     static final java.util.ArrayList<double[]> track = new java.util.ArrayList<>();
     /** The run just saved in the history, or null if nothing was recorded. */
     static volatile File lastSaved;
+    /** Text of the record beaten by that run, or null. */
+    static volatile String record;
 
     private LocationManager lm;
     private PowerManager.WakeLock wake;
@@ -51,7 +53,8 @@ public class RecService extends Service implements LocationListener {
     private Date startDate;
     private Location prev;
     private boolean newSegment;
-    private int nextKm = 1;
+    private final java.util.ArrayList<Long> kmTimes = new java.util.ArrayList<>();   // active ms at each kilometre
+    private long firstPointMs;
     private final SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
 
     static long elapsedMs() {
@@ -79,7 +82,7 @@ public class RecService extends Service implements LocationListener {
         synchronized (track) { track.clear(); }
         lastSaved = null;   // never show an old circuit for a new run
         startDate = new Date();
-        distM = 0; activeMs = 0; points = 0; prev = null; nextKm = 1; newSegment = false;
+        distM = 0; activeMs = 0; points = 0; prev = null; kmTimes.clear(); record = null; newSegment = false;
         segStartMs = SystemClock.elapsedRealtime();
         running = true; paused = false;
         try {
@@ -124,8 +127,11 @@ public class RecService extends Service implements LocationListener {
             float d = prev.distanceTo(loc);
             if (d < MIN_STEP_M) return;          // jitter: wait for real movement
             distM += d;
-            if (distM >= nextKm * 1000) { nextKm++; buzz(300); }   // vibrate every kilometre
-        }
+            if (distM >= (kmTimes.size() + 1) * 1000) {
+                while (distM >= (kmTimes.size() + 1) * 1000) kmTimes.add(elapsedMs() - firstPointMs);
+                buzz(300);   // vibrate every kilometre
+            }
+        } else if (points == 0) firstPointMs = elapsedMs();
         prev = loc;
         writePoint(loc);
     }
@@ -154,14 +160,25 @@ public class RecService extends Service implements LocationListener {
         running = false; paused = false;
         try { lm.removeUpdates(this); } catch (Exception ignored) { }
         try {
-            if (gpx != null) { gpx.write("  </trkseg>\n </trk>\n</gpx>\n"); gpx.close(); }
+            if (gpx != null) {
+                // Exact totals for the phone app; other apps ignore this comment.
+                gpx.write(String.format(Locale.US, "  </trkseg>\n </trk>\n <!-- sir m=%.1f ms=%d -->\n</gpx>\n", distM, activeMs));
+                gpx.close();
+            }
         } catch (Exception ignored) { }
         String summary;
         if (points < 2 && file != null) { file.delete(); summary = "Ma tsjjel walo (GPS ma l9ach)"; }
         else summary = String.format(Locale.US, "Akhir kherja: %.2f km · %s", distM / 1000, MainActivity.fmt(activeMs));
-        if (points >= 2) saveRoute(summary);
+        if (points >= 2) {
+            saveRoute(summary);
+            record = Records.offer(getSharedPreferences("sir", MODE_PRIVATE), type, kmTimes);
+        }
         getSharedPreferences("sir", MODE_PRIVATE).edit().putString("last", summary).apply();
-        buzz(400);
+        if (record == null) buzz(400);
+        else {
+            Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null) v.vibrate(new long[]{0, 600, 200, 600, 200, 600, 200, 1500}, -1);
+        }
         if (wake != null && wake.isHeld()) wake.release();
         stopForeground(true);
         stopSelf();

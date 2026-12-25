@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ary-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sir</title>
+<link rel="stylesheet" href="leaflet/leaflet.css">
+<style>
+:root { --bg:#101214; --card:#1a1d21; --line:#2b3036; --ink:#f4f5f6; --dim:#a3abb4; --go:#fc5200; --gold:#ffc53d; }
+* { box-sizing:border-box; margin:0; }
+body { background:var(--bg); color:var(--ink); font:16px/1.4 Roboto,system-ui,sans-serif; -webkit-tap-highlight-color:transparent; }
+button { font:inherit; color:inherit; border:0; background:none; text-align:inherit; }
+[hidden] { display:none !important; }
+main { padding:20px 16px 112px; }
+h1 { font-size:30px; font-weight:900; letter-spacing:-.5px; }
+.week { display:flex; align-items:baseline; gap:8px; margin:18px 0 26px; flex-wrap:wrap; }
+.week b { font-size:64px; line-height:1; font-weight:900; color:var(--go); letter-spacing:-2px; font-variant-numeric:tabular-nums; }
+.week span { color:var(--dim); }
+.week p { flex-basis:100%; color:var(--dim); }
+.run { display:block; width:100%; padding:16px 0; border-top:1px solid var(--line); }
+.run small, .dim { color:var(--dim); font-size:14px; }
+.nums { display:flex; gap:22px; margin-top:4px; font-variant-numeric:tabular-nums; }
+.nums b { font-size:22px; }
+.nums i { font-style:normal; color:var(--dim); font-size:13px; }
+.rec { color:var(--gold); font-size:14px; margin-top:4px; }
+.empty { border-top:1px solid var(--line); padding-top:20px; color:var(--dim); }
+.empty li { margin:8px 0; } .empty ol { padding-left:22px; margin-top:8px; }
+.bar { position:fixed; inset:auto 0 0; padding:12px 16px 20px; background:linear-gradient(transparent,var(--bg) 30%); }
+.big { width:100%; min-height:56px; border-radius:14px; background:var(--go); color:#fff; font-weight:700; font-size:18px; text-align:center; }
+.big:active { filter:brightness(.85); }
+#map { height:46vh; background:var(--card); }
+#detail main { padding-top:16px; }
+.back { position:absolute; z-index:1000; top:12px; left:12px; width:48px; height:48px; border-radius:24px; background:var(--bg); text-align:center; font-size:22px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); margin:16px 0 8px; }
+.stats b { display:block; font-size:26px; font-variant-numeric:tabular-nums; }
+.gold { background:var(--gold); color:#241a00; border-radius:12px; padding:12px 14px; margin-top:16px; }
+table { width:100%; border-collapse:collapse; margin-top:18px; font-variant-numeric:tabular-nums; }
+th { text-align:left; color:var(--dim); font-weight:400; font-size:14px; padding:6px 0; }
+td { border-top:1px solid var(--line); padding:10px 0; } th:not(:first-child), td:not(:first-child) { text-align:right; }
+#sync { position:fixed; inset:0; z-index:2000; background:var(--bg); display:flex; flex-direction:column; justify-content:center; padding:24px; gap:18px; }
+#sync h2 { font-size:26px; line-height:1.2; }
+#sync ol { padding-left:22px; } #sync li { margin:8px 0; }
+.plain { min-height:48px; text-align:center; color:var(--dim); width:100%; }
+.leaflet-control-attribution { font-size:10px; }
+</style>
+</head>
+<body>
+<section id="home">
+  <main>
+    <h1>Sir</h1>
+    <div class="week" id="week"></div>
+    <div id="list"></div>
+  </main>
+  <div class="bar"><button class="big" onclick="startSync()">Jib mn l montre</button></div>
+</section>
+
+<section id="detail" hidden>
+  <button class="back" onclick="history.back()" aria-label="Rje3">←</button>
+  <div id="map"></div>
+  <main id="info"></main>
+</section>
+
+<div id="sync" hidden>
+  <h2 id="syncTitle"></h2>
+  <div id="syncText"></div>
+  <button class="big" id="again" onclick="startSync()">3awd</button>
+  <button class="plain" id="closeSync" onclick="endSync()">Sedd</button>
+</div>
+
+<script src="leaflet/leaflet.js"></script>
+<script src="runs.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let runs = [], map, layer;
+
+function load() {
+  // Reading a long run takes a moment, so its totals are remembered (key = name + size).
+  let old = {};
+  try { old = JSON.parse(localStorage.getItem('totals1')) || {}; } catch (e) { }
+  const keep = {};
+  runs = [];
+  for (const f of JSON.parse(Native.list())) {
+    const key = f.name + ':' + f.size;
+    let r = old[key];
+    if (r === undefined) {
+      r = parseRun(Native.read(f.name));
+      if (r) delete r.segs;
+    }
+    keep[key] = r;
+    if (r) runs.push({ ...r, name: f.name });
+  }
+  try { localStorage.setItem('totals1', JSON.stringify(keep)); } catch (e) { }
+  markRecords(runs);
+  runs.sort((a, b) => b.start - a.start);
+}
+
+const pad = n => String(n).padStart(2, '0');
+function when(t) {
+  const d = new Date(t), day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const ago = Math.round((day(new Date()) - day(d)) / 864e5);
+  const date = ago === 0 ? 'Lyoum' : ago === 1 ? 'Lbare7' : pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+  return date + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+const kind = r => r.type === 'cycling' ? '🚲 Bicyclette' : '🏃 Jri';
+const recText = r => `${r.record.km} km f ${fmtTime(r.record.ms)} (9bel: ${fmtTime(r.record.old)})`;
+
+function drawHome() {
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (now.getDay() + 6) % 7).getTime();
+  const w = runs.filter(r => r.start >= monday), sum = (l, k) => l.reduce((n, r) => n + r[k], 0);
+  $('week').innerHTML = `<b>${(sum(w, 'm') / 1000).toFixed(1)}</b><span>km had simana</span>
+    <p>${w.length} ${w.length === 1 ? 'kherja' : 'kherjat'} · ${fmtTime(sum(w, 'ms'))} · f lmjmo3 ${(sum(runs, 'm') / 1000).toFixed(1)} km</p>`;
+  $('list').innerHTML = runs.length ? runs.map((r, i) => {
+    const [v, u] = speed(r.type, r.m, r.ms);
+    return `<button class="run" onclick="location.hash='${r.name}'"><small>${kind(r)} · ${when(r.start)}</small>
+      <div class="nums"><span><b>${(r.m / 1000).toFixed(2)}</b> <i>km</i></span><span><b>${fmtTime(r.ms)}</b></span><span><b>${v}</b> <i>${u}</i></span></div>
+      ${r.record ? `<div class="rec">🏆 Record: ${recText(r)}</div>` : ''}</button>`;
+  }).join('') : `<div class="empty">Mazal ma kayna ta kherja hna. Bach tjibhom mn l montre:
+    <ol><li>Kliki lte7t 3la “Jib mn l montre”.</li><li>F l montre: Sir → Historique → Sifet l tilifoun.</li></ol></div>`;
+}
+
+function drawDetail(r) {
+  const full = parseRun(Native.read(r.name)), [v, u] = speed(r.type, r.m, r.ms);
+  if (!map) {
+    map = L.map('map', { zoomControl: false });
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  }
+  map.invalidateSize();
+  if (layer) layer.remove();
+  const s = full.segs, end = s[s.length - 1];
+  const dot = (p, c) => L.circleMarker(p, { radius: 7, color: '#fff', weight: 3, fillColor: c, fillOpacity: 1 });
+  layer = L.featureGroup([L.polyline(s, { color: '#fc5200', weight: 5 }), dot(s[0][0], '#2e7d32'), dot(end[end.length - 1], '#101214')]).addTo(map);
+  map.fitBounds(layer.getBounds(), { padding: [28, 28], maxZoom: 17, animate: false });
+
+  const rows = r.km.map((t, i) => {
+    const [a, b] = speed(r.type, 1000, t - (i ? r.km[i - 1] : 0));
+    return `<tr><td>${i + 1}</td><td>${a} ${b}</td><td>${fmtTime(t)}</td></tr>`;
+  }).join('');
+  $('info').innerHTML = `<div class="dim">${kind(r)} · ${when(r.start)}</div>
+    <div class="stats"><div><b>${(r.m / 1000).toFixed(2)}</b><span class="dim">km</span></div>
+    <div><b>${fmtTime(r.ms)}</b><span class="dim">we9t</span></div><div><b>${v}</b><span class="dim">${u}</span></div></div>
+    ${r.record ? `<div class="gold"><b>🏆 Record</b><br>${recText(r)}</div>` : ''}
+    ${rows ? `<table><tr><th>Km</th><th>Sor3a</th><th>We9t mn lbdya</th></tr>${rows}</table>` : ''}`;
+}
+
+function route() {
+  const r = runs.find(x => x.name === location.hash.slice(1));
+  $('home').hidden = !!r; $('detail').hidden = !r;
+  if (r) { scrollTo(0, 0); drawDetail(r); } else drawHome();
+}
+
+const STEPS = `<ol><li>Khelli had chacha me7loula.</li><li>F l montre: Sir → Historique → <b>📲 Sifet l tilifoun</b>.</li><li>Khelli l montre 7da tilifoun.</li></ol>`;
+function show(title, html, again) {
+  $('sync').hidden = false; $('syncTitle').textContent = title; $('syncText').innerHTML = html; $('again').hidden = !again;
+}
+function startSync() { show('Kanwjjed Bluetooth…', '', false); Native.sync(); }
+function endSync() { Native.cancel(); $('sync').hidden = true; load(); route(); }
+/** Called by MainActivity. */
+function onSync(state, text, n) {
+  if (state === 'wait') show('Kantsenna l montre…', STEPS, false);
+  else if (state === 'receive') show('Kanjib l kherjat…', n ? n + ' wslat' : '', false);
+  else if (state === 'done') { load(); drawHome(); show(n ? '✓ ' + n + (n === 1 ? ' kherja jdida' : ' kherjat jdad') : '✓ Kolchi deja hna', '', false); }
+  else { show('Ma khdmatch', '', true); $('syncText').textContent = text; }
+}
+
+addEventListener('hashchange', route);
+load(); route();
+</script>
+</body>
+</html>

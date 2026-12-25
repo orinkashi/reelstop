@@ -36,6 +36,10 @@ public class HistoryActivity extends Activity {
             : String.format(Locale.US, "📋 %d kherjat · %.1f km", files.size(), total));
         title.setTextColor(0xFFFC5200);
         list.addHeaderView(title, null, false);
+        TextView send = row("📲 Sifet l tilifoun");
+        send.setBackgroundColor(0xFF262626);
+        send.setOnClickListener(v -> startActivity(new Intent(this, SyncActivity.class)));
+        list.addHeaderView(send, null, false);
         list.setAdapter(new BaseAdapter() {
             @Override public int getCount() { return rows.size(); }
             @Override public Object getItem(int i) { return files.get(i); }
