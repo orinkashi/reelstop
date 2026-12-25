@@ -13,31 +13,33 @@ import java.io.File;
 import java.io.FileReader;
 import java.util.ArrayList;
 
-/** Shows the shape of the last run as a line on a black screen (no map: no internet on the watch). Tap to close. */
+/** Shows the shape of one saved run (extra "file") as a line on a black screen (no map: no internet on the watch). Tap to close. */
 public class RouteActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
-        RouteView v = new RouteView(this);
+        RouteView v = new RouteView(this, getIntent().getStringExtra("file"));
         v.setOnClickListener(x -> finish());
         setContentView(v);
     }
 
     static class RouteView extends View {
         private final ArrayList<double[]> pts = new ArrayList<>();   // null = break (pause)
-        private String type = "running", summary = "";
+        private String type = "running", summary = "", date = "";
         private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG),
             text = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        RouteView(Context c) {
+        RouteView(Context c, String file) {
             super(c);
             setBackgroundColor(0xFF000000);
             float d = getResources().getDisplayMetrics().density;
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(3.5f * d); line.setColor(0xFFFC5200);
             line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND);
             text.setColor(0xFFFFFFFF); text.setTextSize(12 * d); text.setTextAlign(Paint.Align.CENTER);
-            try (BufferedReader r = new BufferedReader(new FileReader(new File(c.getFilesDir(), RecService.ROUTE_FILE)))) {
+            if (file == null) return;
+            date = History.date(new File(file));
+            try (BufferedReader r = new BufferedReader(new FileReader(new File(file)))) {
                 type = r.readLine(); summary = r.readLine();
-                if (summary != null) summary = summary.replace("Akhir kherja: ", "");
+                if (summary != null) summary = History.clean(summary);
                 String s;
                 while ((s = r.readLine()) != null) {
                     if (s.equals("-")) { pts.add(null); continue; }
@@ -50,8 +52,9 @@ public class RouteActivity extends Activity {
         @Override protected void onDraw(Canvas c) {
             float d = getResources().getDisplayMetrics().density;
             float w = getWidth(), h = getHeight();
-            String title = ("cycling".equals(type) ? "🚲 " : "🏃 ") + (summary == null ? "" : summary);
-            c.drawText(title, w / 2, 18 * d, text);
+            String[] s = History.split(summary == null ? "" : summary);
+            c.drawText(("cycling".equals(type) ? "🚲 " : "🏃 ") + s[0], w / 2, 16 * d, text);
+            c.drawText(date + (s[1].isEmpty() ? "" : " · " + s[1]), w / 2, 31 * d, text);
 
             double minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
             int n = 0;
@@ -64,7 +67,7 @@ public class RouteActivity extends Activity {
             // Flat projection: 1 degree of longitude is shorter than 1 degree of latitude away from the equator.
             double k = Math.cos(Math.toRadians((minLat + maxLat) / 2));
             double spanX = Math.max((maxLon - minLon) * k, 1e-6), spanY = Math.max(maxLat - minLat, 1e-6);
-            float pad = 14 * d, top = 28 * d, bottom = 22 * d;
+            float pad = 14 * d, top = 40 * d, bottom = 22 * d;
             float boxW = w - 2 * pad, boxH = h - top - bottom;
             double scale = Math.min(boxW / spanX, boxH / spanY);
             float offX = pad + (float) (boxW - spanX * scale) / 2, offY = top + (float) (boxH - spanY * scale) / 2;

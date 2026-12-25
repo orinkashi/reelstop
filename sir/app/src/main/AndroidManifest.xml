@@ -15,6 +15,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".RouteActivity" android:exported="false" />
+        <activity android:name=".HistoryActivity" android:exported="false" />
         <service android:name=".RecService" android:exported="false" />
     </application>
 </manifest>

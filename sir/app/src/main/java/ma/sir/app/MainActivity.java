@@ -39,6 +39,7 @@ public class MainActivity extends Activity implements LocationListener {
         gps = findViewById(R.id.gps); time = findViewById(R.id.time); dist = findViewById(R.id.dist);
         pace = findViewById(R.id.pace); paceUnit = findViewById(R.id.paceUnit); typeBtn = findViewById(R.id.type);
         last = findViewById(R.id.last); main = findViewById(R.id.main); stop = findViewById(R.id.stop);
+        History.importOldRoute(this);
         lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
         type = getSharedPreferences("sir", MODE_PRIVATE).getString("type", "running");
 
@@ -63,17 +64,17 @@ public class MainActivity extends Activity implements LocationListener {
         stop.setOnLongClickListener(v -> {
             send(RecService.STOP);
             // When the run is saved, show the circuit right away.
-            h.postDelayed(() -> { refresh(); openRoute(); }, 600);
+            h.postDelayed(() -> {
+                refresh();
+                java.io.File f = RecService.lastSaved;
+                if (!RecService.running && f != null)
+                    startActivity(new Intent(this, RouteActivity.class).putExtra("file", f.getPath()));
+            }, 600);
             return true;
         });
-        // Tap the last run line to see its circuit again.
-        last.setOnClickListener(v -> openRoute());
-    }
-
-    private void openRoute() {
-        if (RecService.running) return;
-        if (new java.io.File(getFilesDir(), RecService.ROUTE_FILE).exists())
-            startActivity(new Intent(this, RouteActivity.class));
+        last.setOnClickListener(v -> {
+            if (!RecService.running) startActivity(new Intent(this, HistoryActivity.class));
+        });
     }
 
     private void send(String action) {
@@ -141,8 +142,7 @@ public class MainActivity extends Activity implements LocationListener {
         stop.setVisibility(run ? View.VISIBLE : View.GONE);
         time.setTextColor(run && RecService.paused ? 0xFFFFB300 : 0xFFFFFFFF);
         String l = getSharedPreferences("sir", MODE_PRIVATE).getString("last", "");
-        boolean hasRoute = new java.io.File(getFilesDir(), RecService.ROUTE_FILE).exists();
-        last.setText(run ? "" : l + (hasRoute && !l.isEmpty() ? "\n🗺 Kliki hna tchouf l circuit" : ""));
+        last.setText(run ? "" : "📋 Historique" + (l.isEmpty() ? "" : "\n" + l));
     }
 
     @Override public void onLocationChanged(Location l) {

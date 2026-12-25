@@ -41,12 +41,14 @@ public class RecService extends Service implements LocationListener {
     static volatile int points;
     /** The route of the current run, for the circuit screen: {lat, lon}, or null where a pause split it. */
     static final java.util.ArrayList<double[]> track = new java.util.ArrayList<>();
-    static final String ROUTE_FILE = "last_route.txt";
+    /** The run just saved in the history, or null if nothing was recorded. */
+    static volatile File lastSaved;
 
     private LocationManager lm;
     private PowerManager.WakeLock wake;
     private BufferedWriter gpx;
     private File file;
+    private Date startDate;
     private Location prev;
     private boolean newSegment;
     private int nextKm = 1;
@@ -75,7 +77,8 @@ public class RecService extends Service implements LocationListener {
         type = t == null ? "running" : t;
         iso.setTimeZone(TimeZone.getTimeZone("UTC"));
         synchronized (track) { track.clear(); }
-        new File(getFilesDir(), ROUTE_FILE).delete();   // never show an old circuit for a new run
+        lastSaved = null;   // never show an old circuit for a new run
+        startDate = new Date();
         distM = 0; activeMs = 0; points = 0; prev = null; nextKm = 1; newSegment = false;
         segStartMs = SystemClock.elapsedRealtime();
         running = true; paused = false;
@@ -128,10 +131,13 @@ public class RecService extends Service implements LocationListener {
     }
 
     private void writePoint(Location l) {
-        synchronized (track) { track.add(new double[]{l.getLatitude(), l.getLongitude()}); }
+        synchronized (track) {
+            if (newSegment && !track.isEmpty()) track.add(null);   // break before the first point after a pause
+            track.add(new double[]{l.getLatitude(), l.getLongitude()});
+        }
         if (gpx == null) return;
         try {
-            if (newSegment && points > 0) { gpx.write("  </trkseg>\n  <trkseg>\n"); synchronized (track) { track.add(null); } }
+            if (newSegment && points > 0) gpx.write("  </trkseg>\n  <trkseg>\n");
             newSegment = false;
             gpx.write(String.format(Locale.US, "   <trkpt lat=\"%.7f\" lon=\"%.7f\">%s<time>%s</time></trkpt>\n",
                 l.getLatitude(), l.getLongitude(),
@@ -161,13 +167,15 @@ public class RecService extends Service implements LocationListener {
         stopSelf();
     }
 
-    /** Keeps the last route in a small file so the circuit can be shown again later. */
+    /** Adds the run to the history (see History for the file format). */
     private void saveRoute(String summary) {
-        try (BufferedWriter w = new BufferedWriter(new FileWriter(new File(getFilesDir(), ROUTE_FILE)))) {
-            w.write(type + "\n" + summary + "\n");
+        File f = History.fileFor(this, startDate);
+        try (BufferedWriter w = new BufferedWriter(new FileWriter(f))) {
+            w.write(type + "\n" + History.clean(summary) + History.pace(type, distM / 1000, activeMs) + "\n");
             synchronized (track) {
                 for (double[] p : track) w.write(p == null ? "-\n" : String.format(Locale.US, "%.7f,%.7f\n", p[0], p[1]));
             }
+            lastSaved = f;
         } catch (Exception ignored) { }
     }
 

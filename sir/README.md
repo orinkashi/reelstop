@@ -6,6 +6,7 @@ Kaysjjel l jri wla l bicyclette b GPS dyal l montre (bla telephone), w kaykhrrej
 - **BDA** → kaybda tasjil (l montre katvibrer). **PAUSE / KMMEL** bach twqef w tkmmel.
 - **SALI (ghbes)** → ghbes 3lih chwiya bach tsali w tsjjel.
 - Kliki 3la **🏃 Jri ⇄** 9bel ma tbda bach tbddel l **🚲 Bicyclette** (km/h f blast min/km).
+- **📋 Historique** (lte7t) → ga3 l kherjat, kliki 3la wa7da tchouf l circuit, l masafa, l we9t, l vitesse w tarikh.
 - L montre katvibrer f kol kilometre.
 
 ## Installation (mrra wa7da)
