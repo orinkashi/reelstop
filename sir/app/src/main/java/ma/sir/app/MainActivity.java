@@ -144,8 +144,7 @@ public class MainActivity extends Activity implements LocationListener {
         else { main.setText("PAUSE"); main.setBackgroundColor(0xFF424242); }
         stop.setVisibility(run ? View.VISIBLE : View.GONE);
         time.setTextColor(run && RecService.paused ? 0xFFFFB300 : 0xFFFFFFFF);
-        String l = getSharedPreferences("sir", MODE_PRIVATE).getString("last", "");
-        last.setText(run ? "" : "📋 Historique" + (l.isEmpty() ? "" : "\n" + l));
+        last.setVisibility(run ? View.GONE : View.VISIBLE);
     }
 
     @Override public void onLocationChanged(Location l) {

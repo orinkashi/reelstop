@@ -3,13 +3,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center_horizontal"
-    android:background="#000000" android:paddingTop="8dp" android:paddingLeft="8dp" android:paddingRight="8dp">
+    android:background="#000000" android:paddingTop="4dp" android:paddingBottom="2dp" android:paddingLeft="8dp" android:paddingRight="8dp">
 
     <TextView android:id="@+id/gps" android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:textSize="12sp" android:textColor="#FFB300" android:text="GPS: kayqelleb…" />
 
     <TextView android:id="@+id/time" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:textSize="38sp" android:textColor="#FFFFFF" android:fontFamily="sans-serif-condensed"
+        android:textSize="34sp" android:textColor="#FFFFFF" android:fontFamily="sans-serif-condensed"
         android:textStyle="bold" android:text="00:00" android:includeFontPadding="false" />
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -32,23 +32,29 @@
         </LinearLayout>
     </LinearLayout>
 
-    <TextView android:id="@+id/type" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="4dp" android:paddingLeft="12dp" android:paddingRight="12dp"
-        android:paddingTop="3dp" android:paddingBottom="3dp" android:background="#262626"
-        android:textSize="13sp" android:textColor="#FFFFFF" android:text="🏃 Jri  ⇄" />
-
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:layout_marginTop="6dp">
+        android:orientation="horizontal" android:layout_marginTop="3dp">
+        <TextView android:id="@+id/type" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:singleLine="true"
+            android:paddingTop="6dp" android:paddingBottom="6dp" android:background="#262626"
+            android:textSize="12sp" android:textColor="#FFFFFF" android:text="🏃 Jri  ⇄" />
+        <TextView android:id="@+id/last" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:singleLine="true"
+            android:layout_marginLeft="6dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp" android:background="#262626"
+            android:textSize="12sp" android:textColor="#FFFFFF" android:text="📋 Historique" />
+    </LinearLayout>
+
+    <!-- Takes the height that is left, so nothing can fall off the bottom of the screen. -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:layout_marginTop="4dp">
         <Button android:id="@+id/main" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="44dp" android:background="#FC5200" android:textColor="#FFFFFF"
+            android:layout_height="match_parent" android:padding="0dp" android:background="#FC5200" android:textColor="#FFFFFF"
             android:textSize="15sp" android:textStyle="bold" android:text="BDA" />
         <Button android:id="@+id/stop" android:layout_width="0dp" android:layout_weight="1"
-            android:layout_height="44dp" android:layout_marginLeft="6dp" android:background="#C62828"
+            android:layout_height="match_parent" android:padding="0dp" android:layout_marginLeft="6dp" android:background="#C62828"
             android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold"
             android:text="SALI (ghbes)" android:visibility="gone" />
     </LinearLayout>
 
-    <TextView android:id="@+id/last" android:layout_width="match_parent" android:layout_height="0dp"
-        android:layout_weight="1" android:gravity="center" android:maxLines="2" android:ellipsize="end"
-        android:textSize="11sp" android:textColor="#BDBDBD" android:text="" />
 </LinearLayout>

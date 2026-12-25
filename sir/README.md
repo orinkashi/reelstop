@@ -6,7 +6,7 @@ Kaysjjel l jri wla l bicyclette b GPS dyal l montre (bla telephone), w kaykhrrej
 - **BDA** → kaybda tasjil (l montre katvibrer). **PAUSE / KMMEL** bach twqef w tkmmel.
 - **SALI (ghbes)** → ghbes 3lih chwiya bach tsali w tsjjel.
 - Kliki 3la **🏃 Jri ⇄** 9bel ma tbda bach tbddel l **🚲 Bicyclette** (km/h f blast min/km).
-- **📋 Historique** (lte7t) → ga3 l kherjat, kliki 3la wa7da tchouf l circuit, l masafa, l we9t, l vitesse w tarikh.
+- **📋 Historique** (7da Jri) → ga3 l kherjat, kliki 3la wa7da tchouf l circuit, l masafa, l we9t, l vitesse w tarikh.
 - **📲 Sifet l tilifoun** (f Historique) → kaysifet l kherjat l l'app dyal tilifoun (dossier `sir-phone/`) b Bluetooth, bla appairage.
 - **🏆 Record**: ila drti nfs l masafa f we9t 9ell mn 9bel, l montre katvibrer bzaf w katgoullik Congratulations.
 - L montre katvibrer f kol kilometre.
