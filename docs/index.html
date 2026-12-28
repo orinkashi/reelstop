@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="dftar-version" content="25">
+<meta name="dftar-version" content="26">
 <title>Dftar</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 :root{color-scheme:dark;
 --bg:#121413;--paper:#1c1f1d;--line:#2c312e;
 --ink:#eef1ec;--mute:#a2aaa4;
---grow:#4fc58f;--hot:#ff6e55;--on:#fff}
+--grow:#4fc58f;--res:#8f9bff;--hot:#ff6e55;--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
@@ -29,6 +29,11 @@ h1{font-size:34px}h2{font-size:22px}h3{font-size:17px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:5}
 nav button{flex:1;max-width:340px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;padding:4px 2px;min-height:52px}nav .ico{width:20px;height:20px}
 button{font:inherit;font-weight:600;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 14px;cursor:pointer}
+nav button{flex:1 1 auto}
+.gbar{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:4px 0}.gbar .bar{margin:0}.gbar b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.gtot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gtot .card{margin:0}.grow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grow3 label:last-child{grid-column:1/-1}
+.gact{padding:6px 0 12px;border-bottom:1px solid var(--line)}.gact:last-child{border-bottom:0;padding-bottom:4px}.gact .item{border:0;padding:4px 0}.gbtn{display:flex;gap:8px;margin-top:8px}.gbtn button{min-height:40px;font-size:14px;min-width:48px}.gbtn button:last-child:not(:first-child){margin-left:auto}.gbtn button:disabled{opacity:.5}
+@media(max-width:430px){nav{gap:3px!important;padding-left:8px;padding-right:8px}nav button{font-size:11px}}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 button.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 button.go{background:var(--grow);color:var(--on);border-color:var(--grow)}
@@ -149,6 +154,7 @@ input[type=range]{width:100%;accent-color:var(--grow);margin-top:14px}
 <nav>
   <button id="tab-today">Lyoum</button>
   <button id="tab-cal">Calendar</button>
+  <button id="tab-goals">Goals</button>
   <button id="tab-habits">Habits</button>
   <button id="tab-projects">Projets</button>
   <button id="tab-notes">Notes</button>
@@ -161,6 +167,7 @@ input[type=range]{width:100%;accent-color:var(--grow);margin-top:14px}
 const LANG=(()=>{try{return localStorage.getItem('dftar-lang')||'dr'}catch(e){return 'dr'}})();
 const LOC=LANG==='en'?'en-GB':'fr-FR';
 const I18N={
+"Goals":["Objectifs", "Goals"],"← Goals":["← Objectifs", "← Goals"],"Goal":["Objectif", "Goal"],"Chno bghiti tousel lih, w chno ghadi dir bach tousel":["Où tu veux arriver, et ce que tu vas faire pour y arriver", "Where you want to get, and what you'll do to get there"],"Natija":["Résultat", "Result"],"Khedma":["Actions", "Actions"],"Goal jdid":["Nouvel objectif", "New goal"],"Fin bghiti tousel? ex: 10.000 abonnés":["Où veux-tu arriver ? ex : 10 000 abonnés", "What do you want to reach? e.g. 10,000 followers"],"Ch7al?":["Combien ?", "How many?"],"Ch7al":["Nb", "No."],"ila kan ra9m":["si c'est un nombre", "if it's a number"],"Fin nta daba?":["Où en es-tu ?", "Where are you now?"],"7ta l":["Jusqu'au", "Until"],"Zid l-goal":["Ajouter l'objectif", "Add goal"],"Njme3 30.000 DH":["Économiser 30.000 DH", "Save 30.000 DH"],"Nwsel l 75 kg":["Atteindre 75 kg", "Reach 75 kg"],"N9ra 12 ktab":["Lire 12 livres", "Read 12 books"],"Nakhod permis":["Avoir le permis", "Get my driving licence"],"Nvalidi l-3am":["Valider l'année", "Pass the year"],"10.000 abonnés":["10.000 abonnés", "10.000 followers"],"Wselti ✓":["Atteint ✓", "Reached ✓"],"Mazal":["Pas encore", "Not yet"],"Wselti?":["Atteint ?", "Reached?"],"Wselti l-goal! Mbrouk 🎉":["Objectif atteint ! Bravo 🎉", "Goal reached! Well done 🎉"],"Ntwasel m3a 100 client":["Contacter 100 clients", "Contact 100 clients"],"50 annonce":["50 annonces", "50 ads"],"Nkemmel 30 commande":["Finir 30 commandes", "Finish 30 orders"],"150 training":["150 entraînements", "150 workouts"],"Njri 200 km":["Courir 200 km", "Run 200 km"],"N9ra 3000 page":["Lire 3000 pages", "Read 3000 pages"],"200 sa3a dial l-9raya":["200 heures d'étude", "200 study hours"],"N7el 100 TD":["Faire 100 TD", "Do 100 exercise sheets"],"100 vidéo":["100 vidéos", "100 videos"],"20 live":["20 lives", "20 lives"],"5 collab":["5 collabs", "5 collabs"],"L-actions":["Les actions", "Actions"],"Chno ghadi dir? ex: 100 vidéo":["Que vas-tu faire ? ex : 100 vidéos", "What will you do? e.g. 100 videos"],"Zid chno ghadi dir bach tousel. Hadi hiya li f yeddik.":["Ajoute ce que tu vas faire pour y arriver. C'est la partie que tu contrôles.", "Add what you'll do to get there. This is the part you control."],"Diha lyoum":["Faire aujourd'hui", "Do it today"],"F lyoum ✓":["Aujourd'hui ✓", "Today ✓"],"L-action li dertiha f nhar w checkitiha katzid +1 bo7dha.":["Une action mise sur un jour et cochée ajoute +1 toute seule.", "An action put on a day and checked adds +1 by itself."],"Msse7 had l-goal":["Supprimer cet objectif", "Delete this goal"],"Goal tmss7":["Objectif supprimé", "Goal deleted"],"Bddel l-goal":["Modifier l'objectif", "Edit goal"],"Mnin bditi":["Point de départ", "Starting point"],"Ch7al derti?":["Combien de faits ?", "How many done?"],"Mn ch7al?":["Sur combien ?", "Out of how many?"],"Ktb ghir ra9m":["Écris seulement un nombre", "Enter a number only"],"Deja kayna had l-action":["Cette action existe déjà", "This action already exists"],"Tzadat l lyoum ✓":["Ajoutée à aujourd'hui ✓", "Added to today ✓"],"Action tmss7at":["Action supprimée", "Action deleted"],
 'Lyoum':["Aujourd'hui","Today"],'Calendar':["Calendrier","Calendar"],'Habits':["Habitudes","Habits"],'Projets':["Projets","Projects"],'Notes':["Notes","Notes"],
 '☁ Compte':["☁ Compte","☁ Account"],'☁ offline':["☁ hors ligne","☁ offline"],'Compte':["Compte","Account"],'Zid':["Ajouter","Add"],
 'Tache khra (machi f chi projet)':["Autre tâche (hors projet)","Other task (not in a project)"],
@@ -230,6 +237,7 @@ const I18N={
 'Khassek compte bach tpartagi':["Il faut un compte pour partager","You need an account to share"],'Khassek compte bach tdkhol l projet':["Il faut un compte pour rejoindre","You need an account to join"],'Deja 3ndek had l-projet':["Tu as déjà ce projet","You already have this project"],
 'Dkhelti l projet ✓':["Projet rejoint ✓","Joined project ✓"],'Code ma kaynch':["Code introuvable","Code not found"],'Tcopia ✓':["Copié ✓","Copied ✓"],'Khrejti mn l-projet partagé':["Tu as quitté le projet partagé","You left the shared project"],'Ma b9itich f l-projet partagé':["Tu ne fais plus partie du projet partagé","You're no longer in the shared project"],'Ghir mol l-projet y9der ykhrrej chi wa7d':["Seul le créateur peut retirer quelqu'un","Only the owner can remove someone"],'Sot ma khdamch f had l-appareil':["Le son ne marche pas sur cet appareil","Sound doesn't work on this device"]};
 const I18NX=[
+[/^(.*): actions$/,"$1 : actions","$1: actions"],
 [/^Ba9i (\d+) j$/,"Encore $1 j","$1 d left"],[/^Deadline fatet (\d+) j$/,"Deadline dépassée de $1 j","Deadline passed $1 d ago"],
 [/^Lyoum: (\d+)\/(\d+) kmlti$/,"Aujourd'hui : $1/$2 faites","Today: $1/$2 done"],[/^(\d+) projet(s?)$/,"$1 projet$2","$1 project$2"],
 [/^(\d+) drari$/,"$1 personnes","$1 people"],[/^(\d+)\/(\d+) m7loulin$/,"$1/$2 résolus","$1/$2 solved"],[/^(\d+)\/(\d+) taches$/,"$1/$2 tâches","$1/$2 tasks"],
@@ -303,7 +311,7 @@ function setSync(s){sync.state=s;const c=document.getElementById('cloud-t');if(c
 const cloudLabel=()=>({off:'Compte',idle:'Sync',busy:'…',ok:'✓',err:'!',offline:'offline'})[sync.state]||'';
 async function doSync(){if(!AUTH||busy)return;if(navigator.onLine===false){setSync('offline');return}busy=true;setSync('busy');let lt=S._t||0,rt=0;
   try{const rows=await sbRest('GET','?select=data,updated_at&user_id=eq.'+AUTH.id);const remote=rows&&rows[0]&&rows[0].data;rt=(remote&&remote._t)||0;
-    const size=x=>x?((x.habits||[]).length+(x.projects||[]).length+(x.notes||[]).length+Object.keys(x.plan||{}).length):0;
+    const size=x=>x?((x.habits||[]).length+(x.projects||[]).length+(x.notes||[]).length+(x.goals||[]).length+Object.keys(x.plan||{}).length):0;
     const ls=size(S),rs=size(remote);
     const pull=remote&&rs>0&&(ls===0||rt>lt||(rt===lt&&rs>=ls));
     if(pull){S=remote;if(!S.plan)S.plan={};if(!S.notes)S.notes=[];for(const p of S.projects||[])if(p.shared&&p.shared.id){SHSNAP[p.shared.id]=shPayload(p)}saveSnap();writeLocal();busy=false;sync.last=Date.now();setSync('ok');render();return}
@@ -382,7 +390,7 @@ phone:['r7 2 10 20 2','M11 18h2'],calendar:['r3 5 18 16 2','M3 10h18','M8 3v4','
 edit:['M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6','M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z'],headphones:['M3 18v-6a9 9 0 0 1 18 0v6','r3 14 4 6 1.5','r17 14 4 6 1.5'],
 cloud:['M7 18a5 5 0 0 1-.6-10A7 7 0 0 1 20 10.5 4 4 0 0 1 18 18z'],download:['M12 3v12','M7 10l5 5 5-5','M5 21h14'],bell:['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9','M10.3 21a1.9 1.9 0 0 0 3.4 0'],file:['M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z','M14 3v6h6','M8 13h8','M8 17h6'],upload:['M12 21V9','M7 14l5-5 5 5','M5 3h14'],bed:['M3 18V7','M3 14h18v4','M21 14a4 4 0 0 0-4-4h-7v4','c7 11 1.5']};
 const ICONS=Object.keys(ICO).filter(k=>!['calendar','folder','edit','headphones','cloud','download','upload','bell','file'].includes(k)).map(k=>'i:'+k).concat(['i:calendar','i:folder','i:edit']);
-for(const[t,ic]of[['today','sun'],['cal','calendar'],['habits','flame'],['projects','folder'],['notes','edit']]){const b=document.getElementById('tab-'+t);if(b)b.innerHTML=icHTML('i:'+ic)+'<span>'+b.textContent+'</span>'}
+for(const[t,ic]of[['today','sun'],['cal','calendar'],['goals','flag'],['habits','flame'],['projects','folder'],['notes','edit']]){const b=document.getElementById('tab-'+t);if(b)b.innerHTML=icHTML('i:'+ic)+'<span>'+b.textContent+'</span>'}
 function icHTML(ic){if(!ic)return'';if(ic.slice(0,2)!=='i:')return esc(ic);const p=ICO[ic.slice(2)];if(!p)return'';
   return`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p.map(s=>{const a=s.slice(1).split(' ');
     return s[0]==='c'?`<circle cx="${a[0]}" cy="${a[1]}" r="${a[2]}"/>`:s[0]==='r'?`<rect x="${a[0]}" y="${a[1]}" width="${a[2]}" height="${a[3]}" rx="${a[4]}"/>`:`<path d="${s}"/>`}).join('')}</svg>`}
@@ -481,13 +489,14 @@ function res(it,k){
     return x?{t:x.s||'(ba9i ma ktebti solution)',sub:'Problème: '+x.p+' · '+p.name,kind:'Solution',done:!!it.done}:{t:'Problème tmss7',sub:'',kind:'Solution',done:false,gone:1}}
   if(it.type==='habit'){const h=S.habits.find(x=>x.id===it.hid);
     return h?{t:h.name,sub:'',ic:h.ic||'i:star',kind:'Habit',done:!!h.days[k]}:{t:'Habit tmss7at',sub:'',kind:'Habit',done:false,gone:1}}
+  if(it.type==='act'){const g=goalOf(it.gid),a=actOf(g,it.aid);return a?{t:a.t,sub:g.name+(a.target>1?' · '+nf(actNow(a))+' / '+nf(a.target):''),ic:g.ic||'i:flag',kind:'Goal',done:!!it.done}:{t:'Action tmss7at',sub:'',kind:'Goal',done:false,gone:1}}
   return{t:it.t,desc:it.desc||'',sub:'',kind:'Khra',done:!!it.done,min:it.min||0}
 }
 function toggleIt(k,iid){const it=(S.plan[k]||[]).find(x=>x.id===iid);if(!it)return;
   if(it.type==='task'){const p=S.projects.find(x=>x.id===it.pid),t=p&&p.tasks.find(x=>x.id===it.tid);if(t)t.done=t.done?0:1}
   else if(it.type==='habit'){const h=S.habits.find(x=>x.id===it.hid);if(h){h.days[k]?delete h.days[k]:h.days[k]=1}}
   else it.done=it.done?0:1;}
-const itemsHTML=k=>(S.plan[k]||[]).map(it=>{const r=res(it,k);return`<div class="item ${r.done?'done':''}"><button class="chk" data-it="${k}|${it.id}" aria-pressed="${r.done}" aria-label="Check">${r.done?'✓':''}</button><span class="t" ${it.type!=='habit'&&!r.gone?`data-det="${k}|${it.id}" role="button" tabindex="0" style="cursor:pointer"`:''}>${it.type==='habit'&&r.ic?`<span class="icv">${icHTML(r.ic)}</span>`:''}${it.g?'<span class="icv">↻</span>':''}${esc(r.t)}${r.desc?`<span class="tag desc">${esc(r.desc.split('\n')[0].slice(0,90))}</span>`:''}${r.sub?`<span class="tag">${it.type==='task'&&r.ic?`<span class="icv">${icHTML(r.ic)}</span>`:''}${esc(r.sub)}</span>`:''}</span><span class="chips">${(it.type==='task'||it.type==='free')&&!r.gone?`<button class="kind tbtn" data-setmin="${it.type==='task'?'t|'+it.pid+'|'+it.tid:'f|'+k+'|'+it.id}" aria-label="Wa9t">${icHTML('i:clock')} ${r.min?fmtMin(r.min):'+'}</button>${r.min&&!r.done?playBtn(it.type==='task'?'t|'+it.pid+'|'+it.tid:'f|'+k+'|'+it.id):''}`:''}${it.type!=='habit'&&k>=todayK()&&!r.gone?`<button class="kind tbtn ${it.rem?'run':''}" data-rem="p|${k}|${it.id}" aria-label="Rappel">${icHTML('i:bell')}${it.rem?' '+fmt12(it.rem):''}</button>`:''}<span class="kind">${r.kind}</span><button class="x" data-rmi="${k}|${it.id}" aria-label="7iyed">×</button></span></div>`}).join('');
+const itemsHTML=k=>(S.plan[k]||[]).map(it=>{const r=res(it,k);return`<div class="item ${r.done?'done':''}"><button class="chk" data-it="${k}|${it.id}" aria-pressed="${r.done}" aria-label="Check">${r.done?'✓':''}</button><span class="t" ${it.type!=='habit'&&!r.gone?`data-det="${k}|${it.id}" role="button" tabindex="0" style="cursor:pointer"`:''}>${it.type==='habit'&&r.ic?`<span class="icv">${icHTML(r.ic)}</span>`:''}${it.g?'<span class="icv">↻</span>':''}${esc(r.t)}${r.desc?`<span class="tag desc">${esc(r.desc.split('\n')[0].slice(0,90))}</span>`:''}${r.sub?`<span class="tag">${(it.type==='task'||it.type==='act')&&r.ic?`<span class="icv">${icHTML(r.ic)}</span>`:''}${esc(r.sub)}</span>`:''}</span><span class="chips">${(it.type==='task'||it.type==='free')&&!r.gone?`<button class="kind tbtn" data-setmin="${it.type==='task'?'t|'+it.pid+'|'+it.tid:'f|'+k+'|'+it.id}" aria-label="Wa9t">${icHTML('i:clock')} ${r.min?fmtMin(r.min):'+'}</button>${r.min&&!r.done?playBtn(it.type==='task'?'t|'+it.pid+'|'+it.tid:'f|'+k+'|'+it.id):''}`:''}${it.type!=='habit'&&k>=todayK()&&!r.gone?`<button class="kind tbtn ${it.rem?'run':''}" data-rem="p|${k}|${it.id}" aria-label="Rappel">${icHTML('i:bell')}${it.rem?' '+fmt12(it.rem):''}</button>`:''}<span class="kind">${r.kind}</span><button class="x" data-rmi="${k}|${it.id}" aria-label="7iyed">×</button></span></div>`}).join('');
 const deadlinesOn=k=>S.projects.filter(p=>p.deadline===k);
 const freeForm=k=>`<form class="add" data-free="${k}"><input placeholder="Tache khra (machi f chi projet)" maxlength="140" required><select class="repsel" aria-label="Kat3awed"><option value="">1×</option><option value="day">↻ Kol nhar</option><option value="wd">↻ Lun→Ven</option><option value="week">↻ Kol semaine</option></select><button class="go">Zid</button></form>`;
 
@@ -533,6 +542,88 @@ window.addEventListener('online',()=>doSync());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')doSync()});
 setInterval(()=>{if(document.visibilityState!=='hidden')doSync()},60000);
 setTimeout(doSync,1200);
+// Goals: a goal has a result (where you are) and actions (what you do to get there). They are scored apart.
+const G=()=>S.goals||(S.goals=[]);
+const goalOf=id=>G().find(x=>x.id===id),actOf=(g,id)=>g&&g.actions.find(x=>x.id===id);
+const nf=n=>(Math.round(n*100)/100).toLocaleString('fr-FR');
+const numVal=s=>{s=String(s??'').trim().replace(/[\s\u00a0\u202f]/g,'');if(!s)return null;if(/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,'');const n=Number(s.replace(',','.'));return isFinite(n)&&n>=0&&n<=1e12?n:null};
+// First number standing alone in a text: "100 video", "10.000", "10k", "75kg". Not the 9 of "n9ra", not a year.
+function numIn(s){const re=/(?<![\p{L}\d.,])(\d{1,3}(?:[ .,\u00a0\u202f]\d{3})+|\d+(?:[.,]\d+)?)(?:([km])(?![\p{L}\d])|(?=(?:kg|km|dh|min|h)(?![\p{L}\d]))|(?![\p{L}\d]))/giu;
+  for(const m of String(s).matchAll(re)){if(!m[2]&&/^20[2-9]\d$/.test(m[1]))continue;const n=numVal(m[1]);if(n)return n*({k:1e3,m:1e6}[(m[2]||'').toLowerCase()]||1)}return null}
+const clampP=x=>Math.max(0,Math.min(100,Math.round(x*100)));
+const actPlan=id=>{let n=0;for(const d in S.plan)for(const it of S.plan[d])if(it.type==='act'&&it.aid===id&&it.done)n++;return n};
+const actNow=a=>Math.max(0,Object.values(a.log||{}).reduce((x,y)=>x+y,0)+actPlan(a.id));
+function setAct(a,n){const d=n-actNow(a),k=todayK();if(!a.log)a.log={};if(d)a.log[k]=(a.log[k]||0)+d}
+const actPct=a=>clampP(actNow(a)/(a.target||1));
+const resPct=g=>g.target==null?(g.done?100:0):g.target===g.from?(g.now>=g.target?100:0):clampP((g.now-g.from)/(g.target-g.from));
+const avg=l=>l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):null;
+const exePct=g=>avg(g.actions.map(actPct));
+const endYear=()=>{const d=new Date();return(d.getFullYear()+(d.getMonth()===11?1:0))+'-12-31'};
+const GEX=['10.000 abonnés','Njme3 30.000 DH','Nwsel l 75 kg','N9ra 12 ktab','Nakhod permis','Nvalidi l-3am'];
+const GSUG=[[/abonn|follow|youtube|tiktok|insta|cha[iî]ne|channel/i,['100 vidéo','20 live','5 collab']],[/\bdh\b|flous|\$|€|client|fiverr/i,['Ntwasel m3a 100 client','50 annonce','Nkemmel 30 commande']],
+  [/\bkg\b|wzen|poids|sport|\bfit/i,['150 training','Njri 200 km']],[/kt[au]b|livre|book/i,['N9ra 3000 page']],[/ensa|3am|ann[ée]e|year|exam|concours|valid/i,['200 sa3a dial l-9raya','N7el 100 TD']]];
+const gBar=(l,v,c)=>`<div class="gbar"><span>${l}</span><div class="bar"><i style="width:${v||0}%;background:var(${c})"></i></div><b>${v==null?'—':v+'%'}</b></div>`;
+const gBars=g=>gBar('Natija',resPct(g),'--res')+gBar('Khedma',exePct(g),'--grow');
+const gWhere=g=>g.target==null?(g.done?'Wselti ✓':'Mazal'):g.from>g.target?nf(g.now)+' → '+nf(g.target):nf(g.now)+' / '+nf(g.target);
+function renderGoals(){const l=G(),r=avg(l.map(resPct)),x=avg(l.map(exePct).filter(v=>v!=null));
+  app.innerHTML=`<div class="top"><div><h1>Goals</h1><div class="sub">Chno bghiti tousel lih, w chno ghadi dir bach tousel</div></div></div>
+  ${l.length?`<div class="gtot"><div class="card"><div class="pct" style="color:var(--res)">${r}%</div><div class="sub">Natija</div></div><div class="card"><div class="pct" style="color:var(--grow)">${x==null?'—':x+'%'}</div><div class="sub">Khedma</div></div></div>`:''}
+  ${l.length?'<details class="card" id="g-new"><summary style="font-weight:600;cursor:pointer;min-height:28px">Goal jdid</summary>':''}<form ${l.length?'style="margin-top:10px"':'class="card"'} id="f-goal">${l.length?'':'<h3 style="margin-bottom:10px">Goal jdid</h3>'}
+   <input id="i-gname" placeholder="Fin bghiti tousel? ex: 10.000 abonnés" aria-label="Goal" maxlength="100" required>
+   <div class="fchips">${GEX.map(tr).map(t=>`<button type="button" class="fchip" data-gex="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+   <div class="grow3"><label class="sub">Ch7al?<input id="i-gtarget" inputmode="decimal" placeholder="ila kan ra9m"></label><label class="sub">Fin nta daba?<input id="i-gnow" inputmode="decimal" placeholder="0"></label><label class="sub">7ta l<input id="i-gdl" type="date" value="${endYear()}"></label></div>
+   <button class="go" style="margin-top:10px;width:100%">Zid l-goal</button></form>${l.length?'</details>':''}
+  <div class="plist">${l.map(g=>`<button class="card proj" data-gopen="${g.id}"><h3><span class="icv">${icHTML(g.ic||'i:flag')}</span>${esc(g.name)}</h3><div class="meta" style="margin:4px 0 6px"><span>${gWhere(g)}</span><span>${dlText2(g)}</span></div>${gBars(g)}</button>`).join('')}</div>`}
+const dlText2=g=>{const d=daysLeft(g);return d===null?'Bla deadline':d<0?`<span class="late">Deadline fatet ${-d} j</span>`:d===0?'<span class="late">Lyoum akhir nhar</span>':`Ba9i ${d} j`};
+function renderGoal(g){const x=exePct(g),k=todayK(),inDay=new Set((S.plan[k]||[]).filter(i=>i.type==='act').map(i=>i.aid)),have=new Set(g.actions.map(a=>norm(a.t)));
+  const sug=((GSUG.find(([re])=>re.test(g.name))||[0,[]])[1]).map(tr).filter(t=>!have.has(norm(t)));
+  app.innerHTML=`<button id="g-back" style="margin-bottom:12px">← Goals</button>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h1 style="overflow-wrap:anywhere">${icBtn('g',g.id,g.ic||'i:flag')}${esc(g.name)}</h1><button class="x" id="g-edit" aria-label="Bddel" style="font-size:18px">✎</button></div>
+  <div class="meta" style="margin-top:6px"><span>${dlText2(g)}</span></div>
+  ${resPct(g)>=100?'<div class="alert ok">Wselti l-goal! Mbrouk 🎉</div>':''}
+  <div class="card">${gBars(g)}
+   ${g.target==null?`<div class="item ${g.done?'done':''}" style="padding-bottom:0"><button class="chk" id="g-done" aria-pressed="${!!g.done}" aria-label="Wselti?">${g.done?'✓':''}</button><span>Wselti?</span></div>`
+   :`<form id="f-gnow" class="add" style="margin:12px 0 0;align-items:flex-end"><label class="sub" style="flex:1">Fin nta daba?<input id="i-gcur" inputmode="decimal" value="${nf(g.now)}"></label><span class="sub" style="padding-bottom:12px">${g.from>g.target?'→':'/'} ${nf(g.target)}</span><button class="go">OK</button></form>`}</div>
+  <div class="sec"><h3>L-actions <span class="count">${g.actions.filter(a=>actPct(a)>=100).length}/${g.actions.length}</span></h3>
+   <form class="add" id="f-act"><input id="i-act" placeholder="Chno ghadi dir? ex: 100 vidéo" aria-label="Action" maxlength="100" required><input id="i-actn" style="flex:none;width:74px" inputmode="decimal" placeholder="Ch7al" aria-label="Ch7al?"><button class="go">Zid</button></form>
+   ${sug.length?`<div class="fchips">${sug.map(t=>`<button class="fchip" data-gsug="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:''}
+   <div class="card">${g.actions.length?g.actions.map(a=>{const n=actNow(a),one=a.target===1,ok=n>=a.target;return`<div class="gact"><div class="item ${ok?'done':''}">${one?`<button class="chk" data-aone="${a.id}" aria-pressed="${ok}" aria-label="Check">${ok?'✓':''}</button>`:''}<span class="t">${esc(a.t)}</span>${one?'':`<button class="kind tbtn" data-aset="${a.id}" aria-label="Ch7al derti?">${nf(n)} / ${nf(a.target)}</button>`}<button class="x" data-adel="${a.id}" aria-label="Msse7">×</button></div>
+     ${one?'':`<div class="bar"><i style="width:${actPct(a)}%"></i></div>`}<div class="gbtn">${one?'':`<button data-astep="${a.id}|-1" aria-label="-1" ${n<=0?'disabled':''}>−</button><button data-astep="${a.id}|1">+1</button>`}${ok?'':`<button data-aday="${a.id}" ${inDay.has(a.id)?'disabled':''}>${inDay.has(a.id)?'F lyoum ✓':'Diha lyoum'}</button>`}</div></div>`}).join(''):'<div class="empty">Zid chno ghadi dir bach tousel. Hadi hiya li f yeddik.</div>'}</div>
+   <div class="sub">L-action li dertiha f nhar w checkitiha katzid +1 bo7dha.</div></div>
+  <button id="g-del" style="margin-top:28px;width:100%;color:var(--hot)">Msse7 had l-goal</button>`}
+const curG=()=>view.tab==='goals'?goalOf(view.gid):null;
+const dropActs=f=>{for(const d in S.plan){S.plan[d]=S.plan[d].filter(i=>i.type!=='act'||!f(i));if(!S.plan[d].length)delete S.plan[d]}};
+function addAct(g,t,n){t=t.trim();if(!t)return;if(g.actions.some(a=>norm(a.t)===norm(t)))return toast2('Deja kayna had l-action');g.actions.push({id:uid(),t,target:n||numIn(t)||1,log:{}});save();render()}
+function addGoal(name,target,now,deadline){const g={id:uid(),name,target,from:target==null?0:now||0,now:target==null?0:now||0,deadline,created:todayK(),actions:[]};G().unshift(g);save();view={tab:'goals',pid:null,gid:g.id};render();scrollTo(0,0)}
+const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
+app.addEventListener('input',e=>{const m={'i-gname':'i-gtarget','i-act':'i-actn'}[e.target.id];
+  if(m){const o=document.getElementById(m);if(!o.dataset.own){const n=numIn(e.target.value);o.value=n==null?'':nf(n)}}
+  else if(e.target.id==='i-gtarget'||e.target.id==='i-actn')e.target.dataset.own=e.target.value?1:''});
+app.addEventListener('submit',e=>{const id=e.target.id,v=i=>document.getElementById(i).value,g=curG();
+  const bad=i=>v(i).trim()&&numVal(v(i))==null;
+  if(id==='f-goal'){stop(e);const n=v('i-gname').trim();if(!n)return;if(bad('i-gtarget')||bad('i-gnow'))return toast2('Ktb ghir ra9m');addGoal(n,numVal(v('i-gtarget'))||null,numVal(v('i-gnow')),v('i-gdl'))}
+  else if(id==='f-gnow'){stop(e);const n=numVal(v('i-gcur'));if(!g||n==null)return toast2('Ktb ghir ra9m');g.now=n;(g.hist||(g.hist={}))[todayK()]=n;save();render();toast2('Tsauvegarda ✓')}
+  else if(id==='f-act'){stop(e);if(!g)return;if(bad('i-actn'))return toast2('Ktb ghir ra9m');addAct(g,v('i-act'),numVal(v('i-actn')));const f=document.getElementById('i-act');f&&f.focus()}});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view.tab!=='goals')return;const D=b.dataset,g=curG();
+  if(D.gex){const i=document.getElementById('i-gname');i.value=D.gex;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}
+  else if(D.gopen){view={tab:'goals',pid:null,gid:D.gopen};render();scrollTo(0,0)}
+  else if(b.id==='g-back'){view={tab:'goals',pid:null};render();scrollTo(0,0)}
+  else if(!g)return;
+  else if(D.gsug)addAct(g,D.gsug)
+  else if(b.id==='g-done'){g.done=g.done?0:1;save();render()}
+  else if(D.astep){const[id,s]=D.astep.split('|'),a=actOf(g,id);setAct(a,Math.max(0,actNow(a)+ +s));save();render()}
+  else if(D.aone){const a=actOf(g,D.aone);setAct(a,actNow(a)>=1?0:1);save();render()}
+  else if(D.aset){const a=actOf(g,D.aset);openSheet(`<form id="f-aset" class="detf" data-ref="${a.id}"><h3 style="overflow-wrap:anywhere">${esc(a.t)}</h3><div class="row"><div><label for="as-n">Ch7al derti?</label><input id="as-n" inputmode="decimal" value="${nf(actNow(a))}"></div><div><label for="as-t">Mn ch7al?</label><input id="as-t" inputmode="decimal" value="${nf(a.target)}"></div></div><div style="display:flex;gap:8px;margin-top:14px"><button class="go" style="flex:1">Sauvegarder</button><button type="button" data-close style="flex:1">Sdd</button></div></form>`)}
+  else if(D.aday){const a=actOf(g,D.aday);addPlan(todayK(),{type:'act',gid:g.id,aid:a.id,t:a.t,done:0},'aid');toast2('Tzadat l lyoum ✓')}
+  else if(D.adel){snap();g.actions=g.actions.filter(a=>a.id!==D.adel);dropActs(i=>i.aid===D.adel);save();render();toast('Tmss7at')}
+  else if(b.id==='g-del'){snap();S.goals=G().filter(x=>x!==g);dropActs(i=>i.gid===g.id);view={tab:'goals',pid:null};save();render();scrollTo(0,0);toast('Goal tmss7')}
+  else if(b.id==='g-edit')openSheet(`<form id="f-gedit" class="detf"><h3>Bddel l-goal</h3><label for="ge-n">Goal</label><input id="ge-n" value="${esc(g.name)}" maxlength="100" required>
+    <div class="row"><div><label for="ge-f">Mnin bditi</label><input id="ge-f" inputmode="decimal" value="${g.target==null?'':nf(g.from)}"></div><div><label for="ge-t">Ch7al?</label><input id="ge-t" inputmode="decimal" value="${g.target==null?'':nf(g.target)}"></div></div>
+    <label for="ge-d">7ta l</label><input id="ge-d" type="date" value="${esc(g.deadline)}"><div style="display:flex;gap:8px;margin-top:14px"><button class="go" style="flex:1">Sauvegarder</button><button type="button" data-close style="flex:1">Sdd</button></div></form>`)});
+document.getElementById('sheet').addEventListener('submit',e=>{const g=curG(),v=i=>document.getElementById(i).value;
+  if(e.target.id==='f-aset'){e.preventDefault();const a=actOf(g,e.target.dataset.ref),n=numVal(v('as-n')),t=numVal(v('as-t'));if(!a||n==null||!t)return toast2('Ktb ghir ra9m');a.target=t;setAct(a,n);save();closeSheet();render()}
+  else if(e.target.id==='f-gedit'){e.preventDefault();if(!g)return;const bad=i=>v(i).trim()&&numVal(v(i))==null;if(bad('ge-f')||bad('ge-t'))return toast2('Ktb ghir ra9m');
+    const t=numVal(v('ge-t'))||null,f=numVal(v('ge-f'))||0;if(v('ge-n').trim())g.name=v('ge-n').trim();if(g.target==null&&t!=null)g.now=f;g.target=t;g.from=f;g.deadline=v('ge-d');save();closeSheet();render()}});
 function renderToday(){const k=todayK(),arr=S.plan[k]||[];
   const n=arr.filter(it=>res(it,k).done).length;
   const late=Object.keys(S.plan).filter(d=>d<k).sort().flatMap(d=>S.plan[d].filter(it=>{const r=res(it,d);return it.type!=='habit'&&!r.done&&!r.gone}).map(it=>({d,it})));
@@ -549,7 +640,7 @@ function renderToday(){const k=todayK(),arr=S.plan[k]||[];
 }
 function renderCal(){const{y,m,sel}=cal;
   const start=(new Date(y,m,1).getDay()+6)%7,cells=[...Array(42)].map((_,i)=>new Date(y,m,1-start+i));
-  const opts=S.projects.map(p=>{const ts=p.tasks.filter(t=>!t.done),ss=p.problems.filter(x=>x.s);
+  const opts=G().map(g=>{const l=g.actions.filter(a=>actPct(a)<100);return l.length?`<optgroup label="${esc(g.name)}: actions">${l.map(a=>`<option value="act|${g.id}|${a.id}">${esc(a.t)}</option>`).join('')}</optgroup>`:''}).join('')+S.projects.map(p=>{const ts=p.tasks.filter(t=>!t.done),ss=p.problems.filter(x=>x.s);
     return(ts.length?`<optgroup label="${esc(p.name)}: taches">${ts.map(t=>`<option value="task|${p.id}|${t.id}">${esc(t.t)}</option>`).join('')}</optgroup>`:'')+
     (ss.length?`<optgroup label="${esc(p.name)}: solutions">${ss.map(x=>`<option value="sol|${p.id}|${x.id}">${esc(x.s)}</option>`).join('')}</optgroup>`:'')}).join('')+
     (S.habits.length?`<optgroup label="Habits">${S.habits.map(h=>`<option value="habit|${h.id}">${esc(h.name)}</option>`).join('')}</optgroup>`:'');
@@ -640,7 +731,7 @@ document.getElementById('sheet').addEventListener('click',e=>{if(e.target.id==='
   else if(b.dataset.remset!==undefined){const i=b.dataset.remset.lastIndexOf('|');setRem(b.dataset.remset.slice(0,i),b.dataset.remset.slice(i+1));closeSheet();render()}
   else if(b.dataset.recdel){const gg=b.dataset.recdel;snap();S.recs=(S.recs||[]).filter(x=>x.g!==gg);for(const d in S.plan){if(d<todayK())continue;S.plan[d]=S.plan[d].filter(x=>x.g!==gg);if(!S.plan[d].length)delete S.plan[d]}save();closeSheet();render();toast('↻ Tms7at')}
   else if(b.dataset.minset){const a=b.dataset.minset.split('|');setMin(a.slice(0,3).join('|'),+a[3]);closeSheet();render()}
-  else if(b.dataset.icset){const[k,id,ic]=b.dataset.icset.split('|');const arr=k==='h'?S.habits:k==='p'?S.projects:S.notes;const x=arr.find(y=>y.id===id);if(x){x.ic=ic;save()}closeSheet();render()}
+  else if(b.dataset.icset){const[k,id,ic]=b.dataset.icset.split('|');const arr=k==='h'?S.habits:k==='p'?S.projects:k==='g'?G():S.notes;const x=arr.find(y=>y.id===id);if(x){x.ic=ic;save()}closeSheet();render()}
   else if(b.dataset.snd){if(b.dataset.snd==='stop')sndStop();else if(SND.cur===b.dataset.snd)sndStop();else{try{sndPlay(b.dataset.snd)}catch(err){toast2('Sot ma khdamch f had l-appareil')}}sndSheet();if(view.tab==='today')render()}});
 document.getElementById('sheet').addEventListener('input',e=>{if(e.target.id==='snd-vol'){SND.vol=+e.target.value;if(SND.master)SND.master.gain.value=SND.vol}});
 app.addEventListener('click',e=>{const b=e.target.closest('button,[data-det]');if(!b)return;
@@ -706,7 +797,7 @@ function extendRecs(){let ch=false;const to=addDays(todayK(),60);for(const r of 
 function addRec(k,t,rep){if(!S.recs)S.recs=[];const r={g:uid(),t,rep,start:k};S.recs.push(r);materialize(r,k,addDays(todayK()>k?todayK():k,60));r.until=addDays(todayK()>k?todayK():k,60);save();render();toast2('↻ Tzadat')}
 function detSheet(k,id){const it=(S.plan[k]||[]).find(x=>x.id===id);if(!it)return;const r=res(it,k);let to=it;
   if(it.type==='task'){const p=S.projects.find(x=>x.id===it.pid);to=p&&p.tasks.find(x=>x.id===it.tid);if(!to)return}
-  const canEdit=it.type!=='sol',offs=[[0,'F l-wa9t'],[5,'5 min 9bel'],[15,'15 min 9bel'],[30,'30 min 9bel'],[60,'1 sa3a 9bel'],[1440,'Nhar 9bel']],off=it.off!=null?it.off:5,rr=it.g&&(S.recs||[]).find(x=>x.g===it.g);
+  const canEdit=it.type!=='sol'&&it.type!=='act',offs=[[0,'F l-wa9t'],[5,'5 min 9bel'],[15,'15 min 9bel'],[30,'30 min 9bel'],[60,'1 sa3a 9bel'],[1440,'Nhar 9bel']],off=it.off!=null?it.off:5,rr=it.g&&(S.recs||[]).find(x=>x.g===it.g);
   openSheet(`<form id="f-det" class="detf" data-ref="${k}|${id}"><h3>${new Date(k+'T00:00').toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'})}</h3>
     ${canEdit?`<label for="d-t">Titre</label><input id="d-t" value="${esc(to.t)}" maxlength="140" required>
     <label for="d-desc">Description</label><textarea id="d-desc" placeholder="Tafasil, lien, blasa...">${esc(to.desc||'')}</textarea>`:`<div style="font-weight:600;margin-top:8px">${esc(r.t)}</div>`}
@@ -742,12 +833,13 @@ function syncRem(){if(!window.DftarAndroid||!DftarAndroid.setReminders)return;cl
 document.getElementById('sheet').addEventListener('submit',e=>{if(e.target.id!=='f-rem')return;e.preventDefault();const v=document.getElementById('i-rem').value;if(v){setRem(e.target.dataset.ref,v);closeSheet();render()}});
 let lastStage=null;
 function render(){
-  for(const t of['today','cal','habits','projects','notes'])document.getElementById('tab-'+t).className=view.tab===t?'act':'';
+  for(const t of['today','cal','goals','habits','projects','notes'])document.getElementById('tab-'+t).className=view.tab===t?'act':'';
   if(view.tab==='account')renderAccount();
   else if(view.tab==='today')renderToday();
   else if(view.tab==='cal')renderCal();
   else if(view.tab==='habits')renderHabits();
   else if(view.tab==='notes')renderNotes();
+  else if(view.tab==='goals'){const g=goalOf(view.gid);g?renderGoal(g):(view.gid=null,renderGoals())}
   else{const p=S.projects.find(x=>x.id===view.pid);p?renderProject(p):(view.pid=null,renderProjects())}
   {const i=stageOf(totalPts());if(lastStage!==null&&i>lastStage)toast2('Stage jdid: '+STAGES[i][1]+' 🎉');lastStage=i}
 }
@@ -787,13 +879,14 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
     else toast2(ok?'Tcopia! Lesso3 l Claude':'Tbe3 3liha w copy')}
 });
 
-for(const t of['today','cal','habits','projects','notes'])document.getElementById('tab-'+t).onclick=()=>{view={tab:t,pid:null};render();scrollTo(0,0)};
+for(const t of['today','cal','goals','habits','projects','notes'])document.getElementById('tab-'+t).onclick=()=>{view={tab:t,pid:null};render();scrollTo(0,0)};
 const addPlan=(k,item,key)=>{const arr=S.plan[k]||(S.plan[k]=[]);if(key&&arr.some(x=>x.type===item.type&&x[key]===item[key]))return toast2('Deja kayna f had nhar');arr.push({id:uid(),...item});save();render()};
 function toast2(msg){const t=document.getElementById('toast');t.innerHTML=`<div class="toast"><span>${msg}</span></div>`;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.innerHTML=''},2500)}
 app.addEventListener('submit',e=>{const f=e.target;
   if(f.id==='f-pick'){e.preventDefault();const v=document.getElementById('i-pick').value.split('|');
     if(v[0]==='task')addPlan(cal.sel,{type:'task',pid:v[1],tid:v[2]},'tid');
     else if(v[0]==='sol')addPlan(cal.sel,{type:'sol',pid:v[1],qid:v[2],done:0},'qid');
+    else if(v[0]==='act'){const a=actOf(goalOf(v[1]),v[2]);if(a)addPlan(cal.sel,{type:'act',gid:v[1],aid:v[2],t:a.t,done:0},'aid')}
     else addPlan(cal.sel,{type:'habit',hid:v[1]},'hid');e.stopImmediatePropagation()}
   else if(f.dataset.free){e.preventDefault();const v=f.querySelector('input').value.trim(),rp=(f.querySelector('.repsel')||{}).value||'';if(v&&rp){addRec(f.dataset.free,v,rp)}else if(v)addPlan(f.dataset.free,{type:'free',t:v,done:0});
     const nf=app.querySelector('form[data-free] input');nf&&nf.focus();e.stopImmediatePropagation()}
