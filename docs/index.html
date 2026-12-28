@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="dftar-version" content="26">
+<meta name="dftar-version" content="27">
 <title>Dftar</title>
 <link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,7 +17,7 @@
 :root{color-scheme:dark;
 --bg:#121413;--paper:#1c1f1d;--line:#2c312e;
 --ink:#eef1ec;--mute:#a2aaa4;
---grow:#4fc58f;--res:#8f9bff;--hot:#ff6e55;--on:#fff}
+--grow:#4fc58f;--res:#7480ee;--ex:#33ad78;--hot:#ff6e55;--on:#fff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
@@ -31,8 +31,13 @@ nav button{flex:1;max-width:340px;margin:0 auto;display:flex;flex-direction:colu
 button{font:inherit;font-weight:600;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 14px;cursor:pointer}
 nav button{flex:1 1 auto}
 .gbar{display:grid;grid-template-columns:58px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin:4px 0}.gbar .bar{margin:0}.gbar b{color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
-.gtot{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gtot .card{margin:0}.grow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grow3 label:last-child{grid-column:1/-1}
+.grow3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.grow3 label:last-child{grid-column:1/-1}
 .gact{padding:6px 0 12px;border-bottom:1px solid var(--line)}.gact:last-child{border-bottom:0;padding-bottom:4px}.gact .item{border:0;padding:4px 0}.gbtn{display:flex;gap:8px;margin-top:8px}.gbtn button{min-height:40px;font-size:14px;min-width:48px}.gbtn button:last-child:not(:first-child){margin-left:auto}.gbtn button:disabled{opacity:.5}
+.rings{display:flex;justify-content:center;gap:28px;margin:16px 0 6px}.ring{position:relative;width:112px;text-align:center;font-size:14px;color:var(--mute)}.ring svg{display:block;width:112px;height:112px;transform:rotate(-90deg)}.ring circle{fill:none;stroke:var(--line);stroke-width:8;stroke-linecap:round}.ring b{position:absolute;left:0;right:0;top:38px;font:700 28px/36px Outfit,Inter,sans-serif;color:var(--ink)}.ring span{display:block;margin-top:4px}
+.gyr{display:flex;justify-content:center;align-items:center;gap:14px;margin-bottom:10px}.gyr button{border:0;background:none;font-size:22px}.gseg{display:flex;gap:6px;margin-bottom:8px}.gseg button{flex:1 1 auto;padding:0 6px;font-size:14px}
+.gday{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;align-items:baseline}.okk{color:var(--grow)}.gleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:10px 0 6px}.gleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}.gleg i.dash{width:16px;height:0;border-radius:0;border-top:2px dashed var(--mute);vertical-align:middle}
+#g-chart{display:block;max-width:100%;touch-action:pan-y}#g-chart text{font:11px Inter,sans-serif;fill:var(--mute)}#g-chart polyline{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#g-chart .pc{stroke:var(--mute);stroke-dasharray:3 5;stroke-width:1.5}#g-chart .gr{stroke:var(--line)}#g-chart .cr{stroke:var(--mute)}
+.gl{display:inline-block;font-size:12px;font-weight:600;color:var(--hot);border:1px solid var(--hot);border-radius:8px;padding:0 7px}.gname{display:block;width:100%;text-align:left;border:0;background:none;padding:0;min-height:36px;font:700 17px/1.2 Outfit,Inter,sans-serif}
 @media(max-width:430px){nav{gap:3px!important;padding-left:8px;padding-right:8px}nav button{font-size:11px}}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 button.act{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -167,6 +172,7 @@ input[type=range]{width:100%;accent-color:var(--grow);margin-top:14px}
 const LANG=(()=>{try{return localStorage.getItem('dftar-lang')||'dr'}catch(e){return 'dr'}})();
 const LOC=LANG==='en'?'en-GB':'fr-FR';
 const I18N={
+"L-3am":["Année", "Year"],"L-we9t":["Rythme", "Pace"],"F l-we9t ✓":["Dans les temps ✓", "On pace ✓"],"Had l-3am sala":["Cette année est finie", "This year is over"],"Sala":["Terminé", "Over"],"! M3ettla":["! En retard", "! Late"],"Wsel l:":["Atteindre :", "Reach:"],"Brek 3la l-compteur bach tbeddel ch7al bghiti f had ch-chhar.":["Appuie sur le compteur pour changer la part de ce mois.", "Tap the counter to change this month's share."],"Walou f had l-we9t.":["Rien sur cette période.", "Nothing in this period."],"Actions bla chhar":["Actions sans mois", "Actions with no month"],"Khtar ghir li ghadi dir f had ch-chhar.":["Choisis seulement celles que tu feras ce mois-ci.", "Pick only the ones you'll do this month."],"Had ch-chhar":["Ce mois-ci", "This month"],"Ch7al bghiti f had ch-chhar?":["Combien ce mois-ci ?", "How many this month?"],"Khlliha khawya bach Dftar y7sebha bo7do.":["Laisse vide pour le calcul automatique.", "Leave empty to let Dftar work it out."],"Rappel dial les goals":["Rappel des objectifs", "Goals reminder"],"Kol nhar f had l-we9t, w nhar l-7ed molakhas dial simana.":["Chaque jour à cette heure, et un résumé de la semaine le dimanche.", "Every day at this time, and a weekly summary on Sunday."],"D9i9a l les goals dialek?":["Une minute pour tes objectifs ?", "A minute for your goals?"],"Ktb f Dftar chno derti lyoum.":["Note dans Dftar ce que tu as fait aujourd'hui.", "Log what you did today in Dftar."],"Simana dialek":["Ta semaine", "Your week"],"Nta f l-we9t. Kemmel hakka!":["Tu es dans les temps. Continue !", "You're on pace. Keep going!"],"Khassek tkoun f":["Tu devrais être à", "You should be at"],"Mazal kayn l-we9t bach tl7e9.":["Il est encore temps de rattraper.", "There's still time to catch up."],"Stratégie":["Stratégie", "Strategy"],"Kifach ghadi tousel? Ktb l-khetta dialek hna.":["Comment vas-tu y arriver ? Écris ton plan ici.", "How will you get there? Write your plan here."],"Ma kayn ta goal f had l-3am.":["Aucun objectif cette année.", "No goals in this year."],"L-3am li fat":["Année précédente", "Previous year"],"L-3am jay":["Année suivante", "Next year"],"7iyed mn had ch-chhar":["Retirer de ce mois", "Remove from this month"],
 "Goals":["Objectifs", "Goals"],"← Goals":["← Objectifs", "← Goals"],"Goal":["Objectif", "Goal"],"Chno bghiti tousel lih, w chno ghadi dir bach tousel":["Où tu veux arriver, et ce que tu vas faire pour y arriver", "Where you want to get, and what you'll do to get there"],"Natija":["Résultat", "Result"],"Khedma":["Actions", "Actions"],"Goal jdid":["Nouvel objectif", "New goal"],"Fin bghiti tousel? ex: 10.000 abonnés":["Où veux-tu arriver ? ex : 10 000 abonnés", "What do you want to reach? e.g. 10,000 followers"],"Ch7al?":["Combien ?", "How many?"],"Ch7al":["Nb", "No."],"ila kan ra9m":["si c'est un nombre", "if it's a number"],"Fin nta daba?":["Où en es-tu ?", "Where are you now?"],"7ta l":["Jusqu'au", "Until"],"Zid l-goal":["Ajouter l'objectif", "Add goal"],"Njme3 30.000 DH":["Économiser 30.000 DH", "Save 30.000 DH"],"Nwsel l 75 kg":["Atteindre 75 kg", "Reach 75 kg"],"N9ra 12 ktab":["Lire 12 livres", "Read 12 books"],"Nakhod permis":["Avoir le permis", "Get my driving licence"],"Nvalidi l-3am":["Valider l'année", "Pass the year"],"10.000 abonnés":["10.000 abonnés", "10.000 followers"],"Wselti ✓":["Atteint ✓", "Reached ✓"],"Mazal":["Pas encore", "Not yet"],"Wselti?":["Atteint ?", "Reached?"],"Wselti l-goal! Mbrouk 🎉":["Objectif atteint ! Bravo 🎉", "Goal reached! Well done 🎉"],"Ntwasel m3a 100 client":["Contacter 100 clients", "Contact 100 clients"],"50 annonce":["50 annonces", "50 ads"],"Nkemmel 30 commande":["Finir 30 commandes", "Finish 30 orders"],"150 training":["150 entraînements", "150 workouts"],"Njri 200 km":["Courir 200 km", "Run 200 km"],"N9ra 3000 page":["Lire 3000 pages", "Read 3000 pages"],"200 sa3a dial l-9raya":["200 heures d'étude", "200 study hours"],"N7el 100 TD":["Faire 100 TD", "Do 100 exercise sheets"],"100 vidéo":["100 vidéos", "100 videos"],"20 live":["20 lives", "20 lives"],"5 collab":["5 collabs", "5 collabs"],"L-actions":["Les actions", "Actions"],"Chno ghadi dir? ex: 100 vidéo":["Que vas-tu faire ? ex : 100 vidéos", "What will you do? e.g. 100 videos"],"Zid chno ghadi dir bach tousel. Hadi hiya li f yeddik.":["Ajoute ce que tu vas faire pour y arriver. C'est la partie que tu contrôles.", "Add what you'll do to get there. This is the part you control."],"Diha lyoum":["Faire aujourd'hui", "Do it today"],"F lyoum ✓":["Aujourd'hui ✓", "Today ✓"],"L-action li dertiha f nhar w checkitiha katzid +1 bo7dha.":["Une action mise sur un jour et cochée ajoute +1 toute seule.", "An action put on a day and checked adds +1 by itself."],"Msse7 had l-goal":["Supprimer cet objectif", "Delete this goal"],"Goal tmss7":["Objectif supprimé", "Goal deleted"],"Bddel l-goal":["Modifier l'objectif", "Edit goal"],"Mnin bditi":["Point de départ", "Starting point"],"Ch7al derti?":["Combien de faits ?", "How many done?"],"Mn ch7al?":["Sur combien ?", "Out of how many?"],"Ktb ghir ra9m":["Écris seulement un nombre", "Enter a number only"],"Deja kayna had l-action":["Cette action existe déjà", "This action already exists"],"Tzadat l lyoum ✓":["Ajoutée à aujourd'hui ✓", "Added to today ✓"],"Action tmss7at":["Action supprimée", "Action deleted"],
 'Lyoum':["Aujourd'hui","Today"],'Calendar':["Calendrier","Calendar"],'Habits':["Habitudes","Habits"],'Projets':["Projets","Projects"],'Notes':["Notes","Notes"],
 '☁ Compte':["☁ Compte","☁ Account"],'☁ offline':["☁ hors ligne","☁ offline"],'Compte':["Compte","Account"],'Zid':["Ajouter","Add"],
@@ -237,6 +243,8 @@ const I18N={
 'Khassek compte bach tpartagi':["Il faut un compte pour partager","You need an account to share"],'Khassek compte bach tdkhol l projet':["Il faut un compte pour rejoindre","You need an account to join"],'Deja 3ndek had l-projet':["Tu as déjà ce projet","You already have this project"],
 'Dkhelti l projet ✓':["Projet rejoint ✓","Joined project ✓"],'Code ma kaynch':["Code introuvable","Code not found"],'Tcopia ✓':["Copié ✓","Copied ✓"],'Khrejti mn l-projet partagé':["Tu as quitté le projet partagé","You left the shared project"],'Ma b9itich f l-projet partagé':["Tu ne fais plus partie du projet partagé","You're no longer in the shared project"],'Ghir mol l-projet y9der ykhrrej chi wa7d':["Seul le créateur peut retirer quelqu'un","Only the owner can remove someone"],'Sot ma khdamch f had l-appareil':["Le son ne marche pas sur cet appareil","Sound doesn't work on this device"]};
 const I18NX=[
+[/^Kaybda f 1 janvier\. Ba9i (\d+) j$/,"Commence le 1er janvier. Encore $1 j","Starts January 1. $1 d left"],[/^Nhar (\d+) mn (\d+)$/,"Jour $1 sur $2","Day $1 of $2"],[/^Nta f (\d+)%, khassek tkoun f (\d+)%$/,"Tu es à $1 %, tu devrais être à $2 %","You're at $1%, you should be at $2%"],
+[/^(! )?M3ettel b (\d+%?)$/,"$1En retard de $2","$1Behind by $2"],[/^Sabe9 b (\d+)%$/,"En avance de $1 %","Ahead by $1%"],[/^Ba9i (\d+) j bach ybda$/,"Commence dans $1 j","Starts in $1 d"],
 [/^(.*): actions$/,"$1 : actions","$1: actions"],
 [/^Ba9i (\d+) j$/,"Encore $1 j","$1 d left"],[/^Deadline fatet (\d+) j$/,"Deadline dépassée de $1 j","Deadline passed $1 d ago"],
 [/^Lyoum: (\d+)\/(\d+) kmlti$/,"Aujourd'hui : $1/$2 faites","Today: $1/$2 done"],[/^(\d+) projet(s?)$/,"$1 projet$2","$1 project$2"],
@@ -563,33 +571,33 @@ const GEX=['10.000 abonnés','Njme3 30.000 DH','Nwsel l 75 kg','N9ra 12 ktab','N
 const GSUG=[[/abonn|follow|youtube|tiktok|insta|cha[iî]ne|channel/i,['100 vidéo','20 live','5 collab']],[/\bdh\b|flous|\$|€|client|fiverr/i,['Ntwasel m3a 100 client','50 annonce','Nkemmel 30 commande']],
   [/\bkg\b|wzen|poids|sport|\bfit/i,['150 training','Njri 200 km']],[/kt[au]b|livre|book/i,['N9ra 3000 page']],[/ensa|3am|ann[ée]e|year|exam|concours|valid/i,['200 sa3a dial l-9raya','N7el 100 TD']]];
 const gBar=(l,v,c)=>`<div class="gbar"><span>${l}</span><div class="bar"><i style="width:${v||0}%;background:var(${c})"></i></div><b>${v==null?'—':v+'%'}</b></div>`;
-const gBars=g=>gBar('Natija',resPct(g),'--res')+gBar('Khedma',exePct(g),'--grow');
+const gBars=g=>gBar('Natija',resPct(g),'--res')+gBar('Khedma',exePct(g),'--ex');
 const gWhere=g=>g.target==null?(g.done?'Wselti ✓':'Mazal'):g.from>g.target?nf(g.now)+' → '+nf(g.target):nf(g.now)+' / '+nf(g.target);
-function renderGoals(){const l=G(),r=avg(l.map(resPct)),x=avg(l.map(exePct).filter(v=>v!=null));
-  app.innerHTML=`<div class="top"><div><h1>Goals</h1><div class="sub">Chno bghiti tousel lih, w chno ghadi dir bach tousel</div></div></div>
-  ${l.length?`<div class="gtot"><div class="card"><div class="pct" style="color:var(--res)">${r}%</div><div class="sub">Natija</div></div><div class="card"><div class="pct" style="color:var(--grow)">${x==null?'—':x+'%'}</div><div class="sub">Khedma</div></div></div>`:''}
+function renderGoals(){const y=gYear(),l=inYear(y);
+  app.innerHTML=`<div class="top"><div><h1>Goals</h1><div class="sub">Chno bghiti tousel lih, w chno ghadi dir bach tousel</div></div>${G().length?`<button id="g-rem" aria-label="Rappel" style="flex:none">${icHTML('i:bell')}${S.goalRem?' '+fmt12(S.goalRem):''}</button>`:''}</div>
+  ${G().length?gNav():''}${l.length?(GV.per==='y'?yearHTML(l,y):perHTML(l,y)):G().length?'<div class="empty">Ma kayn ta goal f had l-3am.</div>':''}
   ${l.length?'<details class="card" id="g-new"><summary style="font-weight:600;cursor:pointer;min-height:28px">Goal jdid</summary>':''}<form ${l.length?'style="margin-top:10px"':'class="card"'} id="f-goal">${l.length?'':'<h3 style="margin-bottom:10px">Goal jdid</h3>'}
    <input id="i-gname" placeholder="Fin bghiti tousel? ex: 10.000 abonnés" aria-label="Goal" maxlength="100" required>
    <div class="fchips">${GEX.map(tr).map(t=>`<button type="button" class="fchip" data-gex="${esc(t)}">${esc(t)}</button>`).join('')}</div>
    <div class="grow3"><label class="sub">Ch7al?<input id="i-gtarget" inputmode="decimal" placeholder="ila kan ra9m"></label><label class="sub">Fin nta daba?<input id="i-gnow" inputmode="decimal" placeholder="0"></label><label class="sub">7ta l<input id="i-gdl" type="date" value="${endYear()}"></label></div>
-   <button class="go" style="margin-top:10px;width:100%">Zid l-goal</button></form>${l.length?'</details>':''}
-  <div class="plist">${l.map(g=>`<button class="card proj" data-gopen="${g.id}"><h3><span class="icv">${icHTML(g.ic||'i:flag')}</span>${esc(g.name)}</h3><div class="meta" style="margin:4px 0 6px"><span>${gWhere(g)}</span><span>${dlText2(g)}</span></div>${gBars(g)}</button>`).join('')}</div>`}
+   <button class="go" style="margin-top:10px;width:100%">Zid l-goal</button></form>${l.length?'</details>':''}`}
 const dlText2=g=>{const d=daysLeft(g);return d===null?'Bla deadline':d<0?`<span class="late">Deadline fatet ${-d} j</span>`:d===0?'<span class="late">Lyoum akhir nhar</span>':`Ba9i ${d} j`};
 function renderGoal(g){const x=exePct(g),k=todayK(),inDay=new Set((S.plan[k]||[]).filter(i=>i.type==='act').map(i=>i.aid)),have=new Set(g.actions.map(a=>norm(a.t)));
   const sug=((GSUG.find(([re])=>re.test(g.name))||[0,[]])[1]).map(tr).filter(t=>!have.has(norm(t)));
   app.innerHTML=`<button id="g-back" style="margin-bottom:12px">← Goals</button>
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h1 style="overflow-wrap:anywhere">${icBtn('g',g.id,g.ic||'i:flag')}${esc(g.name)}</h1><button class="x" id="g-edit" aria-label="Bddel" style="font-size:18px">✎</button></div>
-  <div class="meta" style="margin-top:6px"><span>${dlText2(g)}</span></div>
+  <div class="meta" style="margin-top:6px"><span>${dlText2(g)}</span>${badge(lateBy(g))}</div>
   ${resPct(g)>=100?'<div class="alert ok">Wselti l-goal! Mbrouk 🎉</div>':''}
   <div class="card">${gBars(g)}
    ${g.target==null?`<div class="item ${g.done?'done':''}" style="padding-bottom:0"><button class="chk" id="g-done" aria-pressed="${!!g.done}" aria-label="Wselti?">${g.done?'✓':''}</button><span>Wselti?</span></div>`
-   :`<form id="f-gnow" class="add" style="margin:12px 0 0;align-items:flex-end"><label class="sub" style="flex:1">Fin nta daba?<input id="i-gcur" inputmode="decimal" value="${nf(g.now)}"></label><span class="sub" style="padding-bottom:12px">${g.from>g.target?'→':'/'} ${nf(g.target)}</span><button class="go">OK</button></form>`}</div>
+   :`<form id="f-gnow" class="add" style="margin:12px 0 0;align-items:flex-end"><label class="sub" style="flex:1">Fin nta daba?<input id="i-gcur" inputmode="decimal" value="${nf(g.now)}"></label><span class="sub" style="padding-bottom:12px">${g.from>g.target?'→':'/'} ${nf(g.target)}</span><button class="go">OK</button></form>${g.target===g.from?'':slider(g)}`}</div>
   <div class="sec"><h3>L-actions <span class="count">${g.actions.filter(a=>actPct(a)>=100).length}/${g.actions.length}</span></h3>
    <form class="add" id="f-act"><input id="i-act" placeholder="Chno ghadi dir? ex: 100 vidéo" aria-label="Action" maxlength="100" required><input id="i-actn" style="flex:none;width:74px" inputmode="decimal" placeholder="Ch7al" aria-label="Ch7al?"><button class="go">Zid</button></form>
    ${sug.length?`<div class="fchips">${sug.map(t=>`<button class="fchip" data-gsug="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:''}
    <div class="card">${g.actions.length?g.actions.map(a=>{const n=actNow(a),one=a.target===1,ok=n>=a.target;return`<div class="gact"><div class="item ${ok?'done':''}">${one?`<button class="chk" data-aone="${a.id}" aria-pressed="${ok}" aria-label="Check">${ok?'✓':''}</button>`:''}<span class="t">${esc(a.t)}</span>${one?'':`<button class="kind tbtn" data-aset="${a.id}" aria-label="Ch7al derti?">${nf(n)} / ${nf(a.target)}</button>`}<button class="x" data-adel="${a.id}" aria-label="Msse7">×</button></div>
-     ${one?'':`<div class="bar"><i style="width:${actPct(a)}%"></i></div>`}<div class="gbtn">${one?'':`<button data-astep="${a.id}|-1" aria-label="-1" ${n<=0?'disabled':''}>−</button><button data-astep="${a.id}|1">+1</button>`}${ok?'':`<button data-aday="${a.id}" ${inDay.has(a.id)?'disabled':''}>${inDay.has(a.id)?'F lyoum ✓':'Diha lyoum'}</button>`}</div></div>`}).join(''):'<div class="empty">Zid chno ghadi dir bach tousel. Hadi hiya li f yeddik.</div>'}</div>
+     ${one?'':`<div class="bar"><i style="width:${actPct(a)}%;background:var(--ex)"></i></div>`}<div class="gbtn">${one?'':`<button data-astep="${a.id}|-1" aria-label="-1" ${n<=0?'disabled':''}>−</button><button data-astep="${a.id}|1">+1</button>`}${ok?'':`<button data-aday="${a.id}" ${inDay.has(a.id)?'disabled':''}>${inDay.has(a.id)?'F lyoum ✓':'Diha lyoum'}</button>`}</div></div>`}).join(''):'<div class="empty">Zid chno ghadi dir bach tousel. Hadi hiya li f yeddik.</div>'}</div>
    <div class="sub">L-action li dertiha f nhar w checkitiha katzid +1 bo7dha.</div></div>
+  <div class="sec"><h3>Stratégie</h3><textarea id="g-note" style="margin-top:8px;min-height:96px" placeholder="Kifach ghadi tousel? Ktb l-khetta dialek hna." aria-label="Stratégie">${esc(g.note||'')}</textarea></div>
   <button id="g-del" style="margin-top:28px;width:100%;color:var(--hot)">Msse7 had l-goal</button>`}
 const curG=()=>view.tab==='goals'?goalOf(view.gid):null;
 const dropActs=f=>{for(const d in S.plan){S.plan[d]=S.plan[d].filter(i=>i.type!=='act'||!f(i));if(!S.plan[d].length)delete S.plan[d]}};
@@ -604,13 +612,13 @@ app.addEventListener('submit',e=>{const id=e.target.id,v=i=>document.getElementB
   if(id==='f-goal'){stop(e);const n=v('i-gname').trim();if(!n)return;if(bad('i-gtarget')||bad('i-gnow'))return toast2('Ktb ghir ra9m');addGoal(n,numVal(v('i-gtarget'))||null,numVal(v('i-gnow')),v('i-gdl'))}
   else if(id==='f-gnow'){stop(e);const n=numVal(v('i-gcur'));if(!g||n==null)return toast2('Ktb ghir ra9m');g.now=n;(g.hist||(g.hist={}))[todayK()]=n;save();render();toast2('Tsauvegarda ✓')}
   else if(id==='f-act'){stop(e);if(!g)return;if(bad('i-actn'))return toast2('Ktb ghir ra9m');addAct(g,v('i-act'),numVal(v('i-actn')));const f=document.getElementById('i-act');f&&f.focus()}});
-app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view.tab!=='goals')return;const D=b.dataset,g=curG();
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view.tab!=='goals')return;const D=b.dataset,g=D.gid?goalOf(D.gid):curG();
   if(D.gex){const i=document.getElementById('i-gname');i.value=D.gex;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}
   else if(D.gopen){view={tab:'goals',pid:null,gid:D.gopen};render();scrollTo(0,0)}
   else if(b.id==='g-back'){view={tab:'goals',pid:null};render();scrollTo(0,0)}
   else if(!g)return;
   else if(D.gsug)addAct(g,D.gsug)
-  else if(b.id==='g-done'){g.done=g.done?0:1;save();render()}
+  else if(b.id==='g-done'){g.done=g.done?0:1;if(g.done)g.doneAt=todayK();else delete g.doneAt;save();render()}
   else if(D.astep){const[id,s]=D.astep.split('|'),a=actOf(g,id);setAct(a,Math.max(0,actNow(a)+ +s));save();render()}
   else if(D.aone){const a=actOf(g,D.aone);setAct(a,actNow(a)>=1?0:1);save();render()}
   else if(D.aset){const a=actOf(g,D.aset);openSheet(`<form id="f-aset" class="detf" data-ref="${a.id}"><h3 style="overflow-wrap:anywhere">${esc(a.t)}</h3><div class="row"><div><label for="as-n">Ch7al derti?</label><input id="as-n" inputmode="decimal" value="${nf(actNow(a))}"></div><div><label for="as-t">Mn ch7al?</label><input id="as-t" inputmode="decimal" value="${nf(a.target)}"></div></div><div style="display:flex;gap:8px;margin-top:14px"><button class="go" style="flex:1">Sauvegarder</button><button type="button" data-close style="flex:1">Sdd</button></div></form>`)}
@@ -624,6 +632,85 @@ document.getElementById('sheet').addEventListener('submit',e=>{const g=curG(),v=
   if(e.target.id==='f-aset'){e.preventDefault();const a=actOf(g,e.target.dataset.ref),n=numVal(v('as-n')),t=numVal(v('as-t'));if(!a||n==null||!t)return toast2('Ktb ghir ra9m');a.target=t;setAct(a,n);save();closeSheet();render()}
   else if(e.target.id==='f-gedit'){e.preventDefault();if(!g)return;const bad=i=>v(i).trim()&&numVal(v(i))==null;if(bad('ge-f')||bad('ge-t'))return toast2('Ktb ghir ra9m');
     const t=numVal(v('ge-t'))||null,f=numVal(v('ge-f'))||0;if(v('ge-n').trim())g.name=v('ge-n').trim();if(g.target==null&&t!=null)g.now=f;g.target=t;g.from=f;g.deadline=v('ge-d');save();closeSheet();render()}});
+// Today is not over, so what is expected counts up to yesterday.
+// Pace, quarters and months. A goal runs from gStart to gEnd; what is expected by a day is the share of that time.
+const GV={y:null,per:'y'};
+const gYear=()=>GV.y||(GV.y=+endYear().slice(0,4));
+const dayN=k=>Math.round(Date.parse(k+'T00:00:00Z')/864e5);
+const gEnd=g=>g.deadline||gStart(g).slice(0,4)+'-12-31';
+const gStart=g=>{const c=g.created||todayK(),y=+c.slice(0,4)+1;return c.slice(5,7)==='12'&&(g.deadline||'')>=y+'-01-02'?y+'-01-01':c};
+const frac=(g,k)=>{const a=dayN(gStart(g)),b=Math.max(a+1,dayN(gEnd(g))+1);return Math.max(0,Math.min(1,(dayN(k)+1-a)/(b-a)))};
+const inYear=y=>G().filter(g=>+gStart(g).slice(0,4)<=y&&+gEnd(g).slice(0,4)>=y);
+const lastDay=(y,m)=>dkey(new Date(y,m,0)),mKey=(y,m)=>y+'-'+String(m).padStart(2,'0');
+const perMonths=()=>GV.per==='y'?[...Array(12)].map((_,i)=>i+1):GV.per[0]==='Q'?[1,2,3].map(i=>(+GV.per[1]-1)*3+i):[+GV.per];
+const monName=(m,s)=>{const t=new Date(gYear(),m-1,1).toLocaleDateString(LOC,{month:s||'long'});return t[0].toUpperCase()+t.slice(1)};
+function dayMap(a){const o={...(a.log||{})};for(const d in S.plan)for(const it of S.plan[d])if(it.type==='act'&&it.aid===a.id&&it.done)o[d]=(o[d]||0)+1;return o}
+const doneIn=(a,A,B)=>{const o=dayMap(a);let n=0;for(const d in o)if(d>=A&&d<=B)n+=o[d];return Math.max(0,n)};
+// Share of a yearly action that falls in one month. One-time actions belong to the month the person picks.
+function quota(g,a,y,m){const k=mKey(y,m);if(a.target===1)return a.mo===k?1:0;if(a.per&&a.per[k]!=null)return a.per[k];
+  const c=d=>Math.ceil(a.target*frac(g,d)-1e-9);return Math.max(0,c(lastDay(y,m))-c(addDays(k+'-01',-1)))}
+const resAt=(g,k)=>{if(g.target==null)return g.done&&(g.doneAt||g.created)<=k?100:0;let v=g.from,l='';for(const d in g.hist||{})if(d<=k&&d>l){l=d;v=g.hist[d]}return g.target===g.from?(v>=g.target?100:0):clampP((v-g.from)/(g.target-g.from))};
+const lateBy=g=>{const t=todayK();if(resPct(g)>=100||dayN(t)-dayN(gStart(g))<7)return 0;const v=exePct(g);const d=Math.round(frac(g,addDays(t,-1))*100)-(v==null?resPct(g):v);return d>=10?d:0};
+const badge=n=>n?`<span class="gl">! M3ettel b ${n}%</span>`:'';
+const gRing=(v,l,c)=>`<div class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="42" pathLength="100" style="stroke:var(${c});stroke-dasharray:${v||0} 100;${v?'':'opacity:0'}"/></svg><b>${v==null?'—':v+'%'}</b><span>${l}</span></div>`;
+let CH=null;
+function gChart(l,y){const t=todayK(),A=y+'-01-01',B=y+'-12-31',W=Math.max(270,Math.min(1000,app.clientWidth-(innerWidth>=900?126:62))),H=innerWidth>=900?260:170,L=26,R=8,T=8,Bt=20;
+  const maps=l.map(g=>g.actions.map(a=>[a.target||1,Object.entries(dayMap(a)).sort((p,q)=>p[0]<q[0]?-1:1)]));
+  const ex=k=>avg(maps.filter(m=>m.length).map(m=>avg(m.map(([tg,es])=>{let n=0;for(const[d,v]of es){if(d>k)break;n+=v}return clampP(Math.max(0,n)/tg)}))));
+  const ks=[];for(let k=A;k<B;k=addDays(k,7))ks.push(k);ks.push(B);if(t>=A&&t<=B&&!ks.includes(t)){ks.push(t);ks.sort()}
+  const pts=ks.map(k=>({k,p:Math.round(l.reduce((s,g)=>s+frac(g,k),0)/l.length*100),r:k<=t?avg(l.map(g=>resAt(g,k))):null,e:k<=t?ex(k):null}));
+  const n0=dayN(A),n1=dayN(B),X=k=>L+(dayN(k)-n0)/(n1-n0)*(W-L-R),Y=v=>T+(1-v/100)*(H-T-Bt),line=f=>pts.filter(q=>q[f]!=null).map(q=>X(q.k).toFixed(1)+','+Y(q[f]).toFixed(1)).join(' ');
+  CH={pts,X,Y,W,H,T,Bt};const last=pts.filter(q=>q.r!=null).pop(),dot=(f,c)=>last&&last[f]!=null?`<circle cx="${X(last.k)}" cy="${Y(last[f])}" r="4.5" fill="var(${c})" stroke="var(--paper)" stroke-width="2"/>`:'';
+  return`<div class="gleg"><span><i style="background:var(--res)"></i>Natija</span><span><i style="background:var(--ex)"></i>Khedma</span><span><i class="dash"></i>L-we9t</span></div>
+  <svg id="g-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph">${[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')}
+  ${[...Array(12)].map((_,i)=>`<text x="${X(mKey(y,i+1)+'-15')}" y="${H-4}" text-anchor="middle">${monName(i+1,W<600?'narrow':'short')}</text>`).join('')}
+  <polyline points="${line('p')}" class="pc"/><polyline points="${line('r')}" style="stroke:var(--res)"/><polyline points="${line('e')}" style="stroke:var(--ex)"/>${dot('r','--res')}${dot('e','--ex')}<line id="g-cross" y1="${T}" y2="${H-Bt}" class="cr" style="display:none"/></svg><div class="sub" id="g-tip">&nbsp;</div>`}
+app.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('#g-chart');if(!s||!CH)return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left)*CH.W/r.width;let q=CH.pts[0];for(const p of CH.pts)if(Math.abs(CH.X(p.k)-x)<Math.abs(CH.X(q.k)-x))q=p;
+  const c=document.getElementById('g-cross');c.style.display='';c.setAttribute('x1',CH.X(q.k));c.setAttribute('x2',CH.X(q.k));
+  document.getElementById('g-tip').textContent=new Date(q.k+'T00:00').toLocaleDateString(LOC,{day:'numeric',month:'short'})+(q.r!=null?` · ${tr('Natija')} ${q.r}%`:'')+(q.e!=null?` · ${tr('Khedma')} ${q.e}%`:'')+` · ${tr('L-we9t')} ${q.p}%`});
+function gStatus(v,want){const d=v-want;return d<=-3?`<b class="late">M3ettel b ${-d}%</b>`:d>=3?`<b class="okk">Sabe9 b ${d}%</b>`:'<b class="okk">F l-we9t ✓</b>'}
+function yearHTML(l,y){const t=todayK(),A=y+'-01-01',B=y+'-12-31',r=avg(l.map(resPct)),x=avg(l.map(exePct).filter(v=>v!=null)),v=x==null?r:x,w=Math.round(l.reduce((s,g)=>s+frac(g,addDays(t,-1)),0)/l.length*100),tot=dayN(B)-dayN(A)+1;
+  return`<div class="rings">${gRing(r,'Natija','--res')}${gRing(x,'Khedma','--ex')}</div>
+  <div class="card">${t<A?`<b>Kaybda f 1 janvier. Ba9i ${dayN(A)-dayN(t)} j</b>`:t>B?'<b>Had l-3am sala</b>':`<div class="gday"><span>Nhar ${dayN(t)-dayN(A)+1} mn ${tot}</span><span>Nta f ${v}%, khassek tkoun f ${w}%</span>${gStatus(v,w)}</div>`}${gChart(l,y)}</div>
+  <div class="plist">${l.map(g=>`<button class="card proj" data-gopen="${g.id}"><h3><span class="icv">${icHTML(g.ic||'i:flag')}</span>${esc(g.name)}</h3><div class="meta" style="margin:4px 0 6px"><span>${gWhere(g)}</span><span>${dlText2(g)}</span>${badge(lateBy(g))}</div>${gBars(g)}</button>`).join('')}</div>`}
+const mile=(g,k)=>{const v=g.from+(g.target-g.from)*frac(g,k),p=Math.abs(g.target-g.from)>=20?1:10;return Math.round(v*p)/p};
+function perHTML(l,y){const ms=perMonths(),A=mKey(y,ms[0])+'-01',B=lastDay(y,ms[ms.length-1]),t=todayK(),live=t>=A&&t<=B,one=ms.length===1,k1=mKey(y,ms[0]);
+  const f=Math.max(0,Math.min(1,(dayN(t)-dayN(A))/(dayN(B)+1-dayN(A)))),inDay=new Set((S.plan[t]||[]).filter(i=>i.type==='act').map(i=>i.aid)),all=[],pool=[];
+  const cards=l.filter(g=>gStart(g)<=B&&gEnd(g)>=A).map(g=>{const rows=[];for(const a of g.actions){let q=ms.reduce((s,m)=>s+quota(g,a,y,m),0),late1=false;
+      if(a.target===1&&!q&&actNow(a)<1){if(live&&a.mo&&a.mo<k1){q=1;late1=true}else if(!a.mo){pool.push([g,a]);continue}}
+      if(!q)continue;const n=a.target===1?Math.min(1,actNow(a)):doneIn(a,A,B),p=clampP(n/q);all.push(p);const miss=a.target===1?0:Math.floor(q*f-n+1e-9),lt=live&&miss>=Math.max(1,q*.15);
+      rows.push(`<div class="gact"><div class="item ${p>=100?'done':''}">${a.target===1?`<button class="chk" data-aone="${a.id}" data-gid="${g.id}" aria-pressed="${p>=100}" aria-label="Check">${p>=100?'✓':''}</button>`:''}<span class="t">${esc(a.t)} ${lt||late1?`<span class="gl" style="margin:4px 8px 0 0">${late1?'! M3ettla':`! M3ettel b ${miss}`}</span>`:''}</span>${a.target===1?(one?`<button class="x" data-amo="${a.id}|" data-gid="${g.id}" aria-label="7iyed mn had ch-chhar">×</button>`:''):one?`<button class="kind tbtn" data-aq="${a.id}" data-gid="${g.id}" aria-label="Bddel">${nf(n)} / ${nf(q)}</button>`:`<span class="kind">${nf(n)} / ${nf(q)}</span>`}</div>
+      ${a.target===1?'':`<div class="bar"><i style="width:${p}%;background:var(--ex)"></i></div>`}${live&&p<100?`<div class="gbtn">${a.target===1?'':`<button data-astep="${a.id}|1" data-gid="${g.id}">+1</button>`}<button data-aday="${a.id}" data-gid="${g.id}" ${inDay.has(a.id)?'disabled':''}>${inDay.has(a.id)?'F lyoum ✓':'Diha lyoum'}</button></div>`:''}</div>`)}
+    const m=g.target==null?null:mile(g,B<gEnd(g)?B:gEnd(g)),rp=m==null?null:m===g.from?100:clampP((g.now-g.from)/(m-g.from));if(!rows.length&&m==null)return'';
+    return`<div class="card"><button class="gname" data-gopen="${g.id}"><span class="icv">${icHTML(g.ic||'i:flag')}</span>${esc(g.name)}</button>${m==null?'':`<div class="meta" style="margin:4px 0"><span>Wsel l: <b style="color:var(--ink)">${nf(m)}</b></span><span>${nf(g.now)} → ${nf(m)}</span></div>${gBar('Natija',rp,'--res')}`}${rows.join('')}</div>`}).join('');
+  const v=avg(all),tot=dayN(B)-dayN(A)+1;
+  return`<div class="rings">${gRing(v,'Khedma','--ex')}</div><div class="card"><div class="gday"><b>${one?esc(monName(ms[0]))+' '+y:GV.per+' '+y}</b>${live?`<span>Nhar ${dayN(t)-dayN(A)+1} mn ${tot}</span>${v==null?'':`<span>Nta f ${v}%, khassek tkoun f ${Math.round(f*100)}%</span>`+gStatus(v,Math.round(f*100))}`:t<A?`<span>Ba9i ${dayN(A)-dayN(t)} j bach ybda</span>`:'<span>Sala</span>'}</div>${one?'<div class="sub" style="margin-top:6px">Brek 3la l-compteur bach tbeddel ch7al bghiti f had ch-chhar.</div>':''}</div>
+  <div class="plist">${cards||'<div class="empty">Walou f had l-we9t.</div>'}</div>
+  ${one&&pool.length&&B>=t?`<details class="card" id="g-pool" ${GV.pool??!all.length?'open':''}><summary style="font-weight:600;cursor:pointer;min-height:28px">Actions bla chhar</summary><div class="sub">Khtar ghir li ghadi dir f had ch-chhar.</div>${pool.map(([g,a])=>`<div class="item"><span class="t">${esc(a.t)}<span class="tag">${esc(g.name)}</span></span><button data-amo="${a.id}|${k1}" data-gid="${g.id}" style="min-height:40px;font-size:14px;flex:none">Had ch-chhar</button></div>`).join('')}</details>`:''}`}
+function gNav(){const q=GV.per==='y'?0:GV.per[0]==='Q'?+GV.per[1]:Math.ceil(+GV.per/3),now=todayK();
+  return`<div class="gyr"><button data-gyr="-1" aria-label="L-3am li fat">‹</button><h2>${gYear()}</h2><button data-gyr="1" aria-label="L-3am jay">›</button></div><div class="gseg"><button data-gper="y" class="${q?'':'act'}">L-3am</button>${[1,2,3,4].map(i=>`<button data-gper="Q${i}" class="${q===i?'act':''}">Q${i}</button>`).join('')}</div>
+  ${q?`<div class="gseg">${[1,2,3].map(i=>(q-1)*3+i).map(m=>`<button data-gper="${String(m).padStart(2,'0')}" class="${+GV.per===m?'act':''}">${esc(monName(m))}${now.startsWith(mKey(gYear(),m))?' •':''}</button>`).join('')}</div>`:''}`}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view.tab!=='goals')return;const D=b.dataset,g=D.gid&&goalOf(D.gid);
+  if(D.gper){GV.per=D.gper;render()}
+  else if(D.gyr){GV.y=gYear()+ +D.gyr;render()}
+  else if(D.amo!==undefined&&g){const[id,k]=D.amo.split('|'),a=actOf(g,id);if(k)a.mo=k;else delete a.mo;save();render()}
+  else if(D.aq&&g){const a=actOf(g,D.aq),m=+GV.per;openSheet(`<form id="f-aq" class="detf" data-ref="${g.id}|${a.id}|${mKey(gYear(),m)}"><h3 style="overflow-wrap:anywhere">${esc(a.t)}</h3><label for="aq-n">Ch7al bghiti f had ch-chhar?</label><input id="aq-n" inputmode="decimal" value="${nf(quota(g,a,gYear(),m))}"><div class="sub" style="margin-top:6px">Khlliha khawya bach Dftar y7sebha bo7do.</div><div style="display:flex;gap:8px;margin-top:14px"><button class="go" style="flex:1">Sauvegarder</button><button type="button" data-close style="flex:1">Sdd</button></div></form>`)}
+  else if(b.id==='g-rem')openSheet(`<form id="f-grem" class="detf"><h3>${icHTML('i:bell')} Rappel dial les goals</h3><div class="sub">Kol nhar f had l-we9t, w nhar l-7ed molakhas dial simana.</div><label for="gr-t">Wa9t</label><input type="time" id="gr-t" value="${S.goalRem||'20:00'}" required>${window.DftarAndroid?'':'<div class="late" style="margin-top:8px">Rappels kaykhdmo ghir f l-app dial telephone.</div>'}<div style="display:flex;gap:8px;margin-top:14px"><button class="go" style="flex:1">Sauvegarder</button><button type="button" ${S.goalRem?'data-gremoff':'data-close'} style="flex:1">${S.goalRem?'7iyed rappel':'Sdd'}</button></div></form>`)});
+document.getElementById('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.gremoff!==undefined){delete S.goalRem;save();closeSheet();render()}});
+document.getElementById('sheet').addEventListener('submit',e=>{
+  if(e.target.id==='f-aq'){e.preventDefault();const[gi,ai,k]=e.target.dataset.ref.split('|'),a=actOf(goalOf(gi),ai),s=document.getElementById('aq-n').value,n=numVal(s);if(!a)return closeSheet();if(s.trim()&&n==null)return toast2('Ktb ghir ra9m');
+    a.per=a.per||{};if(n==null)delete a.per[k];else a.per[k]=n;save();closeSheet();render()}
+  else if(e.target.id==='f-grem'){e.preventDefault();S.goalRem=document.getElementById('gr-t').value||'20:00';if(window.DftarAndroid&&DftarAndroid.askNotif)DftarAndroid.askNotif();save();closeSheet();render();toast2('Tsauvegarda ✓')}});
+function goalRems(now){if(!S.goalRem||!G().length)return[];const[H,M]=S.goalRem.split(':').map(Number),d=new Date();d.setHours(H,M,0,0);if(+d<=now)d.setDate(d.getDate()+1);
+  const w=new Date();w.setHours(H,M,0,0);w.setMinutes(w.getMinutes()+2);w.setDate(w.getDate()+(7-w.getDay())%7);if(+w<=now)w.setDate(w.getDate()+7);
+  const l=G().filter(g=>g.actions.length&&gStart(g)<=dkey(w)&&gEnd(g)>=dkey(w)),out=[{id:'g-daily',at:+d,title:tr('D9i9a l les goals dialek?'),body:tr('Ktb f Dftar chno derti lyoum.'),daily:true}];
+  if(l.length){const v=avg(l.map(exePct)),p=avg(l.map(g=>Math.round(frac(g,dkey(w))*100)));out.push({id:'g-week',at:+w,title:tr('Simana dialek')+': '+v+'%',body:v>=p?tr('Nta f l-we9t. Kemmel hakka!'):tr('Khassek tkoun f')+' '+p+'%. '+tr('Mazal kayn l-we9t bach tl7e9.'),daily:false})}return out}
+const sldP=g=>g.from>g.target?.1:Math.max(1,10**Math.floor(Math.log10(Math.abs(g.target-g.from)/100||1)));
+const slider=g=>{const p=sldP(g),m=Math.round(Math.abs(g.target-g.from)/p);return`<input type="range" id="i-gsl" min="0" max="${m}" value="${Math.max(0,Math.min(m,Math.round((g.now-g.from)/(g.target-g.from)*m)))}" style="accent-color:var(--res)" aria-label="Fin nta daba?">`};
+const sldVal=(g,i)=>+i.value===+i.max?g.target:Math.round((g.from+Math.sign(g.target-g.from)*i.value*sldP(g))*10)/10;
+app.addEventListener('input',e=>{const g=curG();if(e.target.id==='i-gsl'&&g)document.getElementById('i-gcur').value=nf(sldVal(g,e.target))});
+app.addEventListener('change',e=>{const g=curG();if(!g)return;if(e.target.id==='i-gsl'){g.now=sldVal(g,e.target);(g.hist||(g.hist={}))[todayK()]=g.now;save();render()}else if(e.target.id==='g-note'){g.note=e.target.value.trim();save();toast2('Tsauvegarda ✓')}});
+app.addEventListener('toggle',e=>{if(e.target.id==='g-pool')GV.pool=e.target.open},true);
 function renderToday(){const k=todayK(),arr=S.plan[k]||[];
   const n=arr.filter(it=>res(it,k).done).length;
   const late=Object.keys(S.plan).filter(d=>d<k).sort().flatMap(d=>S.plan[d].filter(it=>{const r=res(it,d);return it.type!=='habit'&&!r.done&&!r.gone}).map(it=>({d,it})));
@@ -829,6 +916,7 @@ function syncRem(){if(!window.DftarAndroid||!DftarAndroid.setReminders)return;cl
   for(const h of S.habits){if(!h.rem)continue;const[H,M]=h.rem.split(':').map(Number),d=new Date();d.setHours(H,M,0,0);d.setMinutes(d.getMinutes()-5);if(+d<=now||h.days[td])d.setDate(d.getDate()+1);
     list.push({id:'h-'+h.id,at:+d,title:(h.name||'Habit')+' · '+fmt12(h.rem),body:tr('F 5 d9aye9 ⏰'),daily:true})}
   for(const k in S.plan){if(k<td)continue;for(const it of S.plan[k]){if(!it.rem)continue;const r=res(it,k);if(r.done||r.gone)continue;const off=it.off!=null?it.off:5,at=+new Date(k+'T'+it.rem+':00')-off*60000;const when=off===0?tr('Daba ⏰'):off===1440?tr('Ghedda f had l-wa9t ⏰'):off===60?tr('F 1 sa3a ⏰'):tr('F '+off+' d9aye9 ⏰');if(at>now)list.push({id:'p-'+it.id,at,title:r.t+' · '+fmt12(it.rem),body:(r.desc?r.desc.split('\n')[0].slice(0,80)+' · ':'')+when,daily:false,alarm:!!it.alarm})}}
+  list.push(...goalRems(now));
   try{DftarAndroid.setReminders(JSON.stringify(list))}catch(e){}},800)}
 document.getElementById('sheet').addEventListener('submit',e=>{if(e.target.id!=='f-rem')return;e.preventDefault();const v=document.getElementById('i-rem').value;if(v){setRem(e.target.dataset.ref,v);closeSheet();render()}});
 let lastStage=null;
